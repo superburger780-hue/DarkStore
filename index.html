@@ -249,6 +249,7 @@
             color: #0d0202;
             text-transform: uppercase;
             transition: 0.15s;
+            display: inline-block;
         }
 
         .btn:hover {
@@ -469,7 +470,7 @@
             <div class="terminal-box">
                 <div class="term-line"><span class="term-prompt">&gt;&gt;connected to core_vault.pub_store</span></div>
                 <div class="term-line">1. Создайте аккаунт через <span class="term-ok">[LOGIN / REGISTER]</span></div>
-                <div class="term-line">2. Оплатите нужный скрипт — кнопка скачивания архива появится в вашем <span class="term-ok">[CABINET]</span></div>
+                <div class="term-line">2. Нажмите <span class="term-ok">[BUY]</span> — откроется Telegram для оплаты (СБП / Карта / Crypto) и активации <span class="term-ok">[CABINET]</span></div>
             </div>
 
             <div class="grid" id="catalog"></div>
@@ -502,12 +503,12 @@
         <section id="viewCabinet" class="section-hidden">
             <div class="terminal-box">
                 <div class="term-line"><span class="term-prompt">&gt;&gt;USER_SESSION:</span> <span class="term-ok" id="cabinetUserEmail">loading...</span></div>
-                <div class="term-line">Здесь находятся ваши купленные архивы. После оплаты доступ открывается в течение нескольких минут.</div>
+                <div class="term-line">Здесь находятся ваши купленные архивы. После перевода доступ открывается в течение пары минут.</div>
             </div>
 
             <div id="userCodesList"></div>
 
-            <!-- Панель администратора (видна только твоему ADMIN_EMAIL) -->
+            <!-- Панель администратора -->
             <div id="adminPanel" class="terminal-box section-hidden" style="border-color: var(--amber); margin-top: 30px;">
                 <div class="term-line"><span class="term-warn">&gt;&gt; ADMIN_ROOT_PANEL // ВЫДАЧА ДОСТУПА ПОКУПАТЕЛЯМ</span></div>
                 <p style="font-size: 0.85rem; margin-bottom: 15px;">Нажмите кнопку напротив Email покупателя, чтобы открыть ему скачивание архива:</p>
@@ -524,7 +525,7 @@
             <button style="background:none;border:none;color:var(--text-bright);cursor:pointer;" onclick="toggleChat()">[X]</button>
         </div>
         <div class="chat-messages" id="chatMessages">
-            <div class="msg msg-sys">&gt;&gt; Укажите ваш Email после оплаты или задайте вопрос разработчику.</div>
+            <div class="msg msg-sys">&gt;&gt; Напишите ваш Email для оплаты или задайте вопрос разработчику.</div>
         </div>
         <form class="chat-form" onsubmit="sendChatMessage(event)">
             <input type="text" id="chatContact" class="form-input" style="padding:7px;font-size:0.85rem;" placeholder="Ваш Email или @Telegram" required>
@@ -536,7 +537,7 @@
     </div>
 
     <footer>
-        SYS_ADMIN CONTACT: <a href="https://t.me" target="_blank" id="footerTgLink">@telegram_link</a> // CORE_VAULT SYSTEM
+        SYS_ADMIN CONTACT: <a href="https://t.me" target="_blank" id="footerTgLink">@the_boys1</a> // CORE_VAULT SYSTEM
     </footer>
 
     <!-- Firebase SDK -->
@@ -546,12 +547,12 @@
 
     <script>
         // ==========================================
-        // 1. ТВОИ НАСТРОЙКИ FIREBASE (УЖЕ ВПИСАНЫ!)
+        // 1. НАСТРОЙКИ FIREBASE
         // ==========================================
         const firebaseConfig = {
             apiKey: "AIzaSyCDPUU6D1zNv-S6yBrGLiy7F-3eFaoDZlg",
-            authDomain: "sixseven-783d2.firebaseapp.com",
-            databaseURL: "https://sixseven-783d2-default-rtdb.europe-west1.firebasedatabase.app",
+            authDomain: "firebaseapp.com",
+            databaseURL: "https://firebasedatabase.app",
             projectId: "sixseven-783d2",
             storageBucket: "sixseven-783d2.firebasestorage.app",
             messagingSenderId: "221458157552",
@@ -559,21 +560,14 @@
         };
 
         // ==========================================
-        // 2. НАСТРОЙКИ АДМИНА И КОНТАКТОВ (ЗАПОЛНИ ЭТО)
+        // 2. ДАННЫЕ АДМИНА (ВПИСАНЫ)
         // ==========================================
-        const ADMIN_EMAIL = "твой_email@gmail.com"; // Впиши свой Email, под которым зарегистрируешься на сайте
-        const TELEGRAM_USERNAME = "твой_ник_в_тг";  // Впиши свой ник в Telegram без @
-        const TG_BOT_TOKEN = ""; // Необязательно: токен от @BotFather для уведомлений из чата
-        const TG_CHAT_ID = "";   // Необязательно: твой цифровой ID в Telegram
+        const ADMIN_EMAIL = "superburger780@gmail.com";
+        const TELEGRAM_USERNAME = "the_boys1";
 
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
         const db = firebase.firestore();
-
-        const tgUrl = `https://t.me{TELEGRAM_USERNAME}`;
-        const footerLink = document.getElementById('footerTgLink');
-        footerLink.href = tgUrl;
-        footerLink.textContent = `@${TELEGRAM_USERNAME}`;
 
         // ==========================================
         // 3. ДВА ТВОИХ КОДА ($30 И $50)
@@ -588,8 +582,7 @@
                 desc: "Базовый рабочий скрипт в ZIP-архиве с инструкцией по запуску. Открывается в личном кабинете.",
                 features: ["Чистый исходный код", "Подробная инструкция", "Доступ к архиву в личном кабинете"],
                 priceUsd: 30,
-                priceRub: 2990,
-                buyUrl: "https://lava.top" // Вставь ссылку на оплату первого кода ($30)
+                priceRub: 2990
             },
             {
                 id: "code_50",
@@ -600,8 +593,7 @@
                 desc: "Расширенная версия кода со всеми модулями и поддержкой. Открывается в личном кабинете.",
                 features: ["Максимальный функционал", "Полный исходный код без привязок", "Приоритетная поддержка"],
                 priceUsd: 50,
-                priceRub: 4990,
-                buyUrl: "https://lava.top" // Вставь ссылку на оплату второго кода ($50)
+                priceRub: 4990
             }
         ];
 
@@ -609,6 +601,13 @@
         let authMode = 'login';
         let currentUser = null;
         let userAccessData = { code_30: false, code_50: false };
+
+        function getOrderTelegramLink(prod) {
+            const priceText = currentCurrency === 'USD' ? `$${prod.priceUsd} (USDT/TON)` : `${prod.priceRub} ₽ (СБП/Карта)`;
+            const userEmailText = currentUser ? currentUser.email : "ещё не вошёл в кабинет";
+            const msg = `Привет! Хочу купить ${prod.title} за ${priceText}.\nМой Email на сайте: ${userEmailText}\nЖду реквизиты для оплаты.`;
+            return `https://t.me{TELEGRAM_USERNAME}?text=${encodeURIComponent(msg)}`;
+        }
 
         function switchView(view) {
             ['viewStore', 'viewAuth', 'viewCabinet'].forEach(id => {
@@ -621,6 +620,7 @@
             if (view === 'store') {
                 document.getElementById('viewStore').classList.remove('section-hidden');
                 document.getElementById('btnNavStore').classList.add('active');
+                renderStore();
             } else if (view === 'auth') {
                 document.getElementById('viewAuth').classList.remove('section-hidden');
                 document.getElementById('btnNavAuth').classList.add('active');
@@ -640,6 +640,7 @@
             document.querySelectorAll('.currency-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             renderStore();
+            if (currentUser) renderCabinet();
         }
 
         function renderStore() {
@@ -657,7 +658,7 @@
                     </div>
                     <div class="card-footer">
                         <div class="price">${formatPrice(p)}</div>
-                        <a href="${p.buyUrl}" target="_blank" class="btn">BUY // КУПИТЬ</a>
+                        <a href="${getOrderTelegramLink(p)}" target="_blank" class="btn">BUY // КУПИТЬ</a>
                     </div>
                 </div>
             `).join('');
@@ -704,6 +705,7 @@
 
         auth.onAuthStateChanged((user) => {
             currentUser = user;
+            renderStore();
             if (user) {
                 document.getElementById('btnNavAuth').classList.add('section-hidden');
                 document.getElementById('btnNavCabinet').classList.remove('section-hidden');
@@ -759,7 +761,7 @@
                             <div class="unlocked-banner">
                                 <p style="margin-bottom: 14px; color: var(--text-bright);">Ваш архив со скриптом готов к загрузке:</p>
                                 ${downloadUrl 
-                                    ? `<a href="${downloadUrl}" target="_blank" class="btn" style="display:inline-block; padding: 12px 24px; font-size: 0.95rem;">&gt;&gt; СКАЧАТЬ АРХИВ С КОДОМ (.ZIP)</a>`
+                                    ? `<a href="${downloadUrl}" target="_blank" class="btn" style="padding: 12px 24px; font-size: 0.95rem;">&gt;&gt; СКАЧАТЬ АРХИВ С КОДОМ (.ZIP)</a>`
                                     : `<span class="term-warn">Ссылка ещё не найдена в базе (secrets/${prod.id}).</span>`
                                 }
                             </div>
@@ -773,8 +775,8 @@
                                 <span class="term-warn">${formatPrice(prod)}</span>
                             </div>
                             <div class="locked-banner">
-                                <p style="margin-bottom:12px;">Доступ закрыт. Оплатите модуль и сообщите ваш Email (<b>${currentUser.email}</b>) в чат поддержки для активации.</p>
-                                <a href="${prod.buyUrl}" target="_blank" class="btn">ОПЛАТИТЬ ${formatPrice(prod)}</a>
+                                <p style="margin-bottom:12px;">Доступ закрыт. Нажмите кнопку ниже, чтобы получить реквизиты (СБП / Карта / Crypto) в Telegram и активировать кабинет для <b>${currentUser.email}</b>.</p>
+                                <a href="${getOrderTelegramLink(prod)}" target="_blank" class="btn">КУПИТЬ ЗА ${formatPrice(prod)} В TELEGRAM</a>
                             </div>
                         </div>
                     `;
@@ -825,7 +827,7 @@
             document.getElementById('chatWindow').classList.toggle('open');
         }
 
-        async function sendChatMessage(e) {
+        function sendChatMessage(e) {
             e.preventDefault();
             const contact = document.getElementById('chatContact').value.trim();
             const text = document.getElementById('chatText').value.trim();
@@ -833,25 +835,9 @@
 
             box.innerHTML += `<div class="msg msg-user">[${contact}]: ${text}</div>`;
             document.getElementById('chatText').value = '';
-            box.scrollTop = box.scrollHeight;
 
-            if (TG_BOT_TOKEN && TG_CHAT_ID) {
-                try {
-                    await fetch(`https://telegram.org{TG_BOT_TOKEN}/sendMessage`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            chat_id: TG_CHAT_ID,
-                            text: `📩 Сообщение с CORE_VAULT:\nОт: ${contact}\nТекст: ${text}`
-                        })
-                    });
-                    box.innerHTML += `<div class="msg msg-sys">&gt;&gt; <span class="term-ok">DELIVERED:</span> Сообщение отправлено админу.</div>`;
-                } catch {
-                    box.innerHTML += `<div class="msg msg-sys">&gt;&gt; Напишите напрямую в ТГ: <a href="${tgUrl}" target="_blank" style="color:var(--green-ok)">@${TELEGRAM_USERNAME}</a></div>`;
-                }
-            } else {
-                box.innerHTML += `<div class="msg msg-sys">&gt;&gt; Для быстрой связи напишите в Telegram: <a href="${tgUrl}" target="_blank" style="color:var(--green-ok)">@${TELEGRAM_USERNAME}</a></div>`;
-            }
+            const directChatLink = `https://t.me{TELEGRAM_USERNAME}?text=${encodeURIComponent(`Вопрос с сайта (${contact}): ${text}`)}`;
+            box.innerHTML += `<div class="msg msg-sys">&gt;&gt; Нажмите <a href="${directChatLink}" target="_blank" style="color:var(--green-ok);font-weight:bold;">[ОТКРЫТЬ TELEGRAM]</a>, чтобы отправить это сообщение админу напрямую.</div>`;
             box.scrollTop = box.scrollHeight;
         }
 
