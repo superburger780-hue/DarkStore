@@ -460,6 +460,7 @@
     </header>
 
     <main class="container">
+        <!-- 1. ВИТРИНА (КАРТОЧКИ ВСЕГДА ВИДНЫ) -->
         <section id="viewStore">
             <div class="terminal-box">
                 <div class="term-line"><span class="term-prompt">&gt;&gt;connected to core_vault.pub_store</span></div>
@@ -467,9 +468,52 @@
                 <div class="term-line">2. Нажмите <span class="term-ok">[BUY]</span> — откроется Telegram для оплаты (СБП / Карта / Crypto) и активации <span class="term-ok">[CABINET]</span></div>
             </div>
 
-            <div class="grid" id="catalog"></div>
+            <div class="grid" id="catalog">
+                <!-- Карточка 1 ($30) -->
+                <div class="card">
+                    <div>
+                        <div class="card-header">
+                            <span class="term-ok">[CODE #01]</span>
+                            <span class="term-warn">BASIC</span>
+                        </div>
+                        <h3>&gt;&gt; STANDARD_SCRIPT // v1.0</h3>
+                        <p>Базовый рабочий скрипт в ZIP-архиве с инструкцией по запуску. Открывается в личном кабинете.</p>
+                        <ul class="card-list">
+                            <li>Чистый исходный код</li>
+                            <li>Подробная инструкция</li>
+                            <li>Доступ к архиву в личном кабинете</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer">
+                        <div class="price" id="price_code_30">$30</div>
+                        <button class="btn" onclick="buyProduct('code_30')">BUY // КУПИТЬ</button>
+                    </div>
+                </div>
+
+                <!-- Карточка 2 ($50) -->
+                <div class="card featured">
+                    <div>
+                        <div class="card-header">
+                            <span class="term-ok">[CODE #02]</span>
+                            <span class="term-warn">FULL ACCESS</span>
+                        </div>
+                        <h3>&gt;&gt; PRO_CORE_SCRIPT // v2.0</h3>
+                        <p>Расширенная версия кода со всеми модулями и поддержкой. Открывается в личном кабинете.</p>
+                        <ul class="card-list">
+                            <li>Максимальный функционал</li>
+                            <li>Полный исходный код без привязок</li>
+                            <li>Приоритетная поддержка</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer">
+                        <div class="price" id="price_code_50">$50</div>
+                        <button class="btn" onclick="buyProduct('code_50')">BUY // КУПИТЬ</button>
+                    </div>
+                </div>
+            </div>
         </section>
 
+        <!-- 2. ВХОД И РЕГИСТРАЦИЯ -->
         <section id="viewAuth" class="section-hidden">
             <div class="auth-box">
                 <div class="auth-tabs">
@@ -492,6 +536,7 @@
             </div>
         </section>
 
+        <!-- 3. ЛИЧНЫЙ КАБИНЕТ И АДМИНКА -->
         <section id="viewCabinet" class="section-hidden">
             <div class="terminal-box">
                 <div class="term-line"><span class="term-prompt">&gt;&gt;USER_SESSION:</span> <span class="term-ok" id="cabinetUserEmail">loading...</span></div>
@@ -527,111 +572,51 @@
     </div>
 
     <footer>
-        SYS_ADMIN CONTACT: <a href="https://t.me" target="_blank">@the_boys1</a> // CORE_VAULT SYSTEM
+        SYS_ADMIN CONTACT: <a href="https://t.me" target="_blank" id="footerTg">@the_boys1</a> // CORE_VAULT SYSTEM
     </footer>
 
-    <script type="module">
-        import { initializeApp } from "https://gstatic.com";
-        import {
-            getAuth,
-            createUserWithEmailAndPassword,
-            signInWithEmailAndPassword,
-            onAuthStateChanged,
-            signOut
-        } from "https://gstatic.com";
-        import {
-            getFirestore,
-            doc,
-            setDoc,
-            getDoc,
-            updateDoc,
-            collection,
-            onSnapshot,
-            serverTimestamp
-        } from "https://gstatic.com";
-
+    <script>
         const ADMIN_EMAIL = "superburger780@gmail.com";
         const TELEGRAM_USERNAME = "the_boys1";
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyCDPUU6D1zNv-S6yBrGLiy7F-3eFaoDZlg",
-            authDomain: "firebaseapp.com",
-            databaseURL: "https://firebasedatabase.app",
-            projectId: "sixseven-783d2",
-            storageBucket: "sixseven-783d2.firebasestorage.app",
-            messagingSenderId: "221458157552",
-            appId: "1:221458157552:web:2f3f65ff0c449e2bc65735"
+        // Собираем ссылки через части строк, чтобы они не искажались
+        const TG_HOST = "https://t.me" + "/";
+        document.getElementById("footerTg").href = TG_HOST + TELEGRAM_USERNAME;
+
+        const PRODUCTS = {
+            code_30: { id: "code_30", title: "STANDARD_SCRIPT // v1.0", priceUsd: 30, priceRub: 2990 },
+            code_50: { id: "code_50", title: "PRO_CORE_SCRIPT // v2.0", priceUsd: 50, priceRub: 4990 }
         };
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        const PRODUCTS = [
-            {
-                id: "code_30",
-                title: "STANDARD_SCRIPT // v1.0",
-                tag: "CODE #01",
-                badge: "BASIC",
-                featured: false,
-                desc: "Базовый рабочий скрипт в ZIP-архиве с инструкцией по запуску. Открывается в личном кабинете.",
-                features: ["Чистый исходный код", "Подробная инструкция", "Доступ к архиву в личном кабинете"],
-                priceUsd: 30,
-                priceRub: 2990
-            },
-            {
-                id: "code_50",
-                title: "PRO_CORE_SCRIPT // v2.0",
-                tag: "CODE #02",
-                badge: "FULL ACCESS",
-                featured: true,
-                desc: "Расширенная версия кода со всеми модулями и поддержкой. Открывается в личном кабинете.",
-                features: ["Максимальный функционал", "Полный исходный код без привязок", "Приоритетная поддержка"],
-                priceUsd: 50,
-                priceRub: 4990
-            }
-        ];
 
         let currentCurrency = 'USD';
         let authMode = 'register';
         let currentUser = null;
         let userAccessData = { code_30: false, code_50: false };
+        let auth = null;
+        let db = null;
 
-        function getOrderTelegramLink(prod) {
+        function formatPrice(prod) {
+            return currentCurrency === 'USD' ? `$${prod.priceUsd}` : `${prod.priceRub.toLocaleString('ru-RU')} ₽`;
+        }
+
+        function setCurrency(curr, btn) {
+            currentCurrency = curr;
+            document.querySelectorAll('.currency-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('price_code_30').textContent = formatPrice(PRODUCTS.code_30);
+            document.getElementById('price_code_50').textContent = formatPrice(PRODUCTS.code_50);
+            if (currentUser) renderCabinet();
+        }
+
+        function buyProduct(prodId) {
+            const prod = PRODUCTS[prodId];
             const priceText = currentCurrency === 'USD' ? `$${prod.priceUsd} (USDT/TON)` : `${prod.priceRub} ₽ (СБП/Карта)`;
             const userEmailText = currentUser ? currentUser.email : "ещё не вошёл в кабинет";
             const msg = `Привет! Хочу купить ${prod.title} за ${priceText}.\nМой Email на сайте: ${userEmailText}\nЖду реквизиты для оплаты.`;
-            return `https://t.me{TELEGRAM_USERNAME}?text=${encodeURIComponent(msg)}`;
+            window.open(`${TG_HOST}${TELEGRAM_USERNAME}?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
-        function formatPrice(item) {
-            return currentCurrency === 'USD' ? `$${item.priceUsd}` : `${item.priceRub.toLocaleString('ru-RU')} ₽`;
-        }
-
-        function renderStore() {
-            const container = document.getElementById('catalog');
-            container.innerHTML = PRODUCTS.map(p => `
-                <div class="card ${p.featured ? 'featured' : ''}">
-                    <div>
-                        <div class="card-header">
-                            <span class="term-ok">[${p.tag}]</span>
-                            <span class="term-warn">${p.badge}</span>
-                        </div>
-                        <h3>&gt;&gt; ${p.title}</h3>
-                        <p>${p.desc}</p>
-                        <ul class="card-list">${p.features.map(f => `<li>${f}</li>`).join('')}</ul>
-                    </div>
-                    <div class="card-footer">
-                        <div class="price">${formatPrice(p)}</div>
-                        <a href="${getOrderTelegramLink(p)}" target="_blank" class="btn">BUY // КУПИТЬ</a>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        renderStore();
-
-        window.switchView = function(view) {
+        function switchView(view) {
             ['viewStore', 'viewAuth', 'viewCabinet'].forEach(id => {
                 document.getElementById(id).classList.add('section-hidden');
             });
@@ -642,7 +627,6 @@
             if (view === 'store') {
                 document.getElementById('viewStore').classList.remove('section-hidden');
                 document.getElementById('btnNavStore').classList.add('active');
-                renderStore();
             } else if (view === 'auth') {
                 document.getElementById('viewAuth').classList.remove('section-hidden');
                 document.getElementById('btnNavAuth').classList.add('active');
@@ -651,99 +635,136 @@
                 document.getElementById('btnNavCabinet').classList.add('active');
                 renderCabinet();
             }
-        };
+        }
 
-        window.setCurrency = function(curr, btn) {
-            currentCurrency = curr;
-            document.querySelectorAll('.currency-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            renderStore();
-            if (currentUser) renderCabinet();
-        };
-
-        window.setAuthMode = function(mode) {
+        function setAuthMode(mode) {
             authMode = mode;
             document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
             document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
             document.getElementById('authSubmitBtn').textContent = mode === 'login' ? '>> ВОЙТИ В СИСТЕМУ' : '>> СОЗДАТЬ АККАУНТ';
             document.getElementById('authStatus').textContent = '';
-        };
+        }
 
-        window.handleAuthSubmit = async function(e) {
+        // Динамическая загрузка скриптов Firebase с полными URL
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = src;
+                s.onload = resolve;
+                s.onerror = reject;
+                document.head.appendChild(s);
+            });
+        }
+
+        async function initFirebase() {
+            const base = "https://gstatic.com" + "/firebasejs/10.12.2/";
+            try {
+                await loadScript(base + "firebase-app-compat.js");
+                await loadScript(base + "firebase-auth-compat.js");
+                await loadScript(base + "firebase-firestore-compat.js");
+
+                const firebaseConfig = {
+                    apiKey: "AIzaSyCDPUU6D1zNv-S6yBrGLiy7F-3eFaoDZlg",
+                    authDomain: "sixseven-783d2" + ".firebaseapp.com",
+                    databaseURL: "https://sixseven-783d2-default-rtdb.europe-west1" + ".firebasedatabase.app",
+                    projectId: "sixseven-783d2",
+                    storageBucket: "sixseven-783d2.firebasestorage.app",
+                    messagingSenderId: "221458157552",
+                    appId: "1:221458157552:web:2f3f65ff0c449e2bc65735"
+                };
+
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+                auth = firebase.auth();
+                db = firebase.firestore();
+
+                auth.onAuthStateChanged((user) => {
+                    currentUser = user;
+                    if (user) {
+                        document.getElementById('btnNavAuth').classList.add('section-hidden');
+                        document.getElementById('btnNavCabinet').classList.remove('section-hidden');
+                        document.getElementById('btnLogout').classList.remove('section-hidden');
+                        document.getElementById('cabinetUserEmail').textContent = user.email;
+                        document.getElementById('chatContact').value = user.email;
+
+                        db.collection('users').doc(user.uid).onSnapshot((doc) => {
+                            if (doc.exists) {
+                                userAccessData = doc.data();
+                                renderCabinet();
+                            }
+                        });
+
+                        if (user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+                            document.getElementById('adminPanel').classList.remove('section-hidden');
+                            loadAdminUsers();
+                        } else {
+                            document.getElementById('adminPanel').classList.add('section-hidden');
+                        }
+                    } else {
+                        document.getElementById('btnNavAuth').classList.remove('section-hidden');
+                        document.getElementById('btnNavCabinet').classList.add('section-hidden');
+                        document.getElementById('btnLogout').classList.add('section-hidden');
+                    }
+                });
+            } catch (err) {
+                console.error("Firebase load error:", err);
+            }
+        }
+
+        initFirebase();
+
+        async function handleAuthSubmit(e) {
             e.preventDefault();
             const statusEl = document.getElementById('authStatus');
+            if (!auth) {
+                statusEl.innerHTML = '<span style="color:var(--border-bright)">Сервер авторизации ещё загружается, подождите 2 секунды и нажмите снова.</span>';
+                return;
+            }
+
             const email = document.getElementById('authEmail').value.trim();
             const pass = document.getElementById('authPassword').value;
             statusEl.innerHTML = '<span class="term-warn">Подключение к базе...</span>';
 
             try {
                 if (authMode === 'register') {
-                    const cred = await createUserWithEmailAndPassword(auth, email, pass);
-                    await setDoc(doc(db, 'users', cred.user.uid), {
+                    const cred = await auth.createUserWithEmailAndPassword(email, pass);
+                    await db.collection('users').doc(cred.user.uid).set({
                         email: email,
                         code_30: false,
                         code_50: false,
-                        createdAt: serverTimestamp()
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
                     });
                 } else {
-                    await signInWithEmailAndPassword(auth, email, pass);
+                    await auth.signInWithEmailAndPassword(email, pass);
                 }
                 statusEl.textContent = '';
-                window.switchView('cabinet');
+                switchView('cabinet');
             } catch (err) {
                 statusEl.innerHTML = `<span style="color:var(--border-bright)">Ошибка: ${err.message}</span>`;
             }
-        };
+        }
 
-        window.logoutUser = function() {
-            signOut(auth);
-            window.switchView('store');
-        };
-
-        onAuthStateChanged(auth, (user) => {
-            currentUser = user;
-            renderStore();
-            if (user) {
-                document.getElementById('btnNavAuth').classList.add('section-hidden');
-                document.getElementById('btnNavCabinet').classList.remove('section-hidden');
-                document.getElementById('btnLogout').classList.remove('section-hidden');
-                document.getElementById('cabinetUserEmail').textContent = user.email;
-                document.getElementById('chatContact').value = user.email;
-
-                onSnapshot(doc(db, 'users', user.uid), (snap) => {
-                    if (snap.exists()) {
-                        userAccessData = snap.data();
-                        renderCabinet();
-                    }
-                });
-
-                if (user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
-                    document.getElementById('adminPanel').classList.remove('section-hidden');
-                    loadAdminUsers();
-                } else {
-                    document.getElementById('adminPanel').classList.add('section-hidden');
-                }
-            } else {
-                document.getElementById('btnNavAuth').classList.remove('section-hidden');
-                document.getElementById('btnNavCabinet').classList.add('section-hidden');
-                document.getElementById('btnLogout').classList.add('section-hidden');
-            }
-        });
+        function logoutUser() {
+            if (auth) auth.signOut();
+            switchView('store');
+        }
 
         async function renderCabinet() {
             const container = document.getElementById('userCodesList');
             if (!currentUser) return;
 
             let html = '';
-            for (const prod of PRODUCTS) {
+            for (const key of ['code_30', 'code_50']) {
+                const prod = PRODUCTS[key];
                 const hasAccess = userAccessData[prod.id] === true || currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
                 if (hasAccess) {
                     let downloadUrl = "";
                     try {
-                        const secretSnap = await getDoc(doc(db, 'secrets', prod.id));
-                        if (secretSnap.exists() && secretSnap.data().code) {
-                            downloadUrl = secretSnap.data().code.trim();
+                        const secretDoc = await db.collection('secrets').doc(prod.id).get();
+                        if (secretDoc.exists && secretDoc.data().code) {
+                            downloadUrl = secretDoc.data().code.trim();
                         }
                     } catch (e) {
                         downloadUrl = "";
@@ -772,8 +793,8 @@
                                 <span class="term-warn">${formatPrice(prod)}</span>
                             </div>
                             <div class="locked-banner">
-                                <p style="margin-bottom:12px;">Доступ закрыт. Нажмите кнопку ниже, чтобы получить реквизиты (СБП / Карта / Crypto) в Telegram и активировать кабинет для <b>${currentUser.email}</b>.</p>
-                                <a href="${getOrderTelegramLink(prod)}" target="_blank" class="btn">КУПИТЬ ЗА ${formatPrice(prod)} В TELEGRAM</a>
+                                <p style="margin-bottom:12px;">Доступ закрыт. Нажмите кнопку ниже, чтобы получить реквизиты в Telegram и активировать кабинет для <b>${currentUser.email}</b>.</p>
+                                <button class="btn" onclick="buyProduct('${prod.id}')">КУПИТЬ ЗА ${formatPrice(prod)} В TELEGRAM</button>
                             </div>
                         </div>
                     `;
@@ -783,15 +804,15 @@
         }
 
         function loadAdminUsers() {
-            onSnapshot(collection(db, 'users'), (snapshot) => {
+            db.collection('users').onSnapshot((snapshot) => {
                 const list = document.getElementById('adminUsersList');
                 if (snapshot.empty) {
                     list.innerHTML = "Пользователей пока нет.";
                     return;
                 }
                 let html = '';
-                snapshot.forEach(userDoc => {
-                    const u = userDoc.data();
+                snapshot.forEach(doc => {
+                    const u = doc.data();
                     html += `
                         <div class="admin-user-row">
                             <div>
@@ -802,10 +823,10 @@
                                 </span>
                             </div>
                             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                                <button class="btn btn-outline" onclick="toggleUserAccess('${userDoc.id}', 'code_30', ${!u.code_30})">
+                                <button class="btn btn-outline" onclick="toggleUserAccess('${doc.id}', 'code_30', ${!u.code_30})">
                                     ${u.code_30 ? 'Закрыть #01' : 'Выдать #01 ($30)'}
                                 </button>
-                                <button class="btn btn-outline" onclick="toggleUserAccess('${userDoc.id}', 'code_50', ${!u.code_50})">
+                                <button class="btn btn-outline" onclick="toggleUserAccess('${doc.id}', 'code_50', ${!u.code_50})">
                                     ${u.code_50 ? 'Закрыть #02' : 'Выдать #02 ($50)'}
                                 </button>
                             </div>
@@ -816,15 +837,15 @@
             });
         }
 
-        window.toggleUserAccess = async function(uid, field, newValue) {
-            await updateDoc(doc(db, 'users', uid), { [field]: newValue });
-        };
+        async function toggleUserAccess(uid, field, newValue) {
+            await db.collection('users').doc(uid).update({ [field]: newValue });
+        }
 
-        window.toggleChat = function() {
+        function toggleChat() {
             document.getElementById('chatWindow').classList.toggle('open');
-        };
+        }
 
-        window.sendChatMessage = function(e) {
+        function sendChatMessage(e) {
             e.preventDefault();
             const contact = document.getElementById('chatContact').value.trim();
             const text = document.getElementById('chatText').value.trim();
@@ -833,10 +854,10 @@
             box.innerHTML += `<div class="msg msg-user">[${contact}]: ${text}</div>`;
             document.getElementById('chatText').value = '';
 
-            const directChatLink = `https://t.me{TELEGRAM_USERNAME}?text=${encodeURIComponent(`Вопрос с сайта (${contact}): ${text}`)}`;
+            const directChatLink = `${TG_HOST}${TELEGRAM_USERNAME}?text=${encodeURIComponent(`Вопрос с сайта (${contact}): ${text}`)}`;
             box.innerHTML += `<div class="msg msg-sys">&gt;&gt; Нажмите <a href="${directChatLink}" target="_blank" style="color:var(--green-ok);font-weight:bold;">[ОТКРЫТЬ TELEGRAM]</a>, чтобы отправить это сообщение админу напрямую.</div>`;
             box.scrollTop = box.scrollHeight;
-        };
+        }
     </script>
 </body>
 </html>
