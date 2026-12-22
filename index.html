@@ -540,7 +540,7 @@
         <section id="viewCabinet" class="section-hidden">
             <div class="terminal-box">
                 <div class="term-line"><span class="term-prompt">&gt;&gt;USER_SESSION:</span> <span class="term-ok" id="cabinetUserEmail">loading...</span></div>
-                <div class="term-line">Здесь находятся ваши купленные архивы. После перевода доступ открывается в течение пары минут.</div>
+                <div class="term-line" id="cabinetSubtitle">Здесь находятся ваши купленные архивы.</div>
             </div>
 
             <div id="userCodesList"></div>
@@ -582,9 +582,6 @@
         const TG_HOST = "https://" + "t.me/";
         document.getElementById("footerTg").href = TG_HOST + TELEGRAM_USERNAME;
 
-        // Поменяли местами secretDocId:
-        // Товар за $30 теперь берет ссылку из документа code_50,
-        // а товар за $50 — из документа code_30!
         const PRODUCTS = {
             code_30: {
                 id: "code_30",
@@ -670,11 +667,11 @@
         }
 
         async function initFirebase() {
-            const base = "https://" + "gstatic.com";
+            const sdkBase = "https://" + "www." + "gstatic.com" + "/firebasejs/" + "10.12.2/";
             try {
-                await loadScript(base + "firebase-app-compat.js");
-                await loadScript(base + "firebase-auth-compat.js");
-                await loadScript(base + "firebase-firestore-compat.js");
+                await loadScript(sdkBase + "firebase-app-compat.js");
+                await loadScript(sdkBase + "firebase-auth-compat.js");
+                await loadScript(sdkBase + "firebase-firestore-compat.js");
 
                 const firebaseConfig = {
                     apiKey: "AIzaSyCDPUU6D1zNv-S6yBrGLiy7F-3eFaoDZlg",
@@ -695,10 +692,14 @@
                 auth.onAuthStateChanged((user) => {
                     currentUser = user;
                     if (user) {
+                        const isAdmin = user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
                         document.getElementById('btnNavAuth').classList.add('section-hidden');
                         document.getElementById('btnNavCabinet').classList.remove('section-hidden');
                         document.getElementById('btnLogout').classList.remove('section-hidden');
-                        document.getElementById('cabinetUserEmail').textContent = user.email;
+                        document.getElementById('cabinetUserEmail').textContent = isAdmin ? `${user.email} [ADMIN // FREE ACCESS]` : user.email;
+                        document.getElementById('cabinetSubtitle').textContent = isAdmin
+                            ? "Вы вошли как администратор — оба архива доступны для вас бесплатно."
+                            : "Здесь находятся ваши купленные архивы. После перевода доступ открывается в течение пары минут.";
                         document.getElementById('chatContact').value = user.email;
 
                         db.collection('users').doc(user.uid).onSnapshot((doc) => {
@@ -708,7 +709,7 @@
                             }
                         });
 
-                        if (user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+                        if (isAdmin) {
                             document.getElementById('adminPanel').classList.remove('section-hidden');
                             loadAdminUsers();
                         } else {
@@ -737,6 +738,7 @@
 
             const email = document.getElementById('authEmail').value.trim();
             const pass = document.getElementById('authPassword').value;
+            const isAdmin = email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
             statusEl.innerHTML = '<span class="term-warn">Подключение к базе...</span>';
 
             try {
@@ -744,8 +746,8 @@
                     const cred = await auth.createUserWithEmailAndPassword(email, pass);
                     await db.collection('users').doc(cred.user.uid).set({
                         email: email,
-                        code_30: false,
-                        code_50: false,
+                        code_30: isAdmin,
+                        code_50: isAdmin,
                         createdAt: firebase.firestore.FieldValue.serverTimestamp()
                     });
                 } else {
@@ -767,15 +769,16 @@
             const container = document.getElementById('userCodesList');
             if (!currentUser) return;
 
+            const isAdmin = currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
             let html = '';
+
             for (const key of ['code_30', 'code_50']) {
                 const prod = PRODUCTS[key];
-                const hasAccess = userAccessData[prod.id] === true || currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+                const hasAccess = userAccessData[prod.id] === true || isAdmin;
 
                 if (hasAccess) {
                     let downloadUrl = "";
                     try {
-                        // Читаем ссылку из переназначенного документа (secretDocId)
                         const secretDoc = await db.collection('secrets').doc(prod.secretDocId).get();
                         if (secretDoc.exists && secretDoc.data().code) {
                             downloadUrl = secretDoc.data().code.trim();
@@ -788,7 +791,7 @@
                         <div class="code-item unlocked">
                             <div class="code-header">
                                 <span class="term-ok">&gt;&gt; [UNLOCKED] ${prod.title}</span>
-                                <span class="term-ok">ДОСТУП РАЗРЕШЁН</span>
+                                <span class="term-ok">${isAdmin ? 'БЕСПЛАТНЫЙ ДОСТУП АДМИНА' : 'ДОСТУП РАЗРЕШЁН'}</span>
                             </div>
                             <div class="unlocked-banner">
                                 <p style="margin-bottom: 14px; color: var(--text-bright);">Ваш архив со скриптом готов к загрузке:</p>
