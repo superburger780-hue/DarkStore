@@ -469,7 +469,7 @@
             </div>
 
             <div class="grid" id="catalog">
-                <!-- Карточка 1 ($30 -> берёт ссылку из secrets/code_50) -->
+                <!-- Карточка 1 ($30) -->
                 <div class="card">
                     <div>
                         <div class="card-header">
@@ -490,7 +490,7 @@
                     </div>
                 </div>
 
-                <!-- Карточка 2 ($50 -> берёт ссылку из secrets/code_30) -->
+                <!-- Карточка 2 ($50) -->
                 <div class="card featured">
                     <div>
                         <div class="card-header">
@@ -545,8 +545,28 @@
 
             <div id="userCodesList"></div>
 
+            <!-- Панель администратора -->
             <div id="adminPanel" class="terminal-box section-hidden" style="border-color: var(--amber); margin-top: 30px;">
-                <div class="term-line"><span class="term-warn">&gt;&gt; ADMIN_ROOT_PANEL // ВЫДАЧА ДОСТУПА ПОКУПАТЕЛЯМ</span></div>
+                <div class="term-line"><span class="term-warn">&gt;&gt; ADMIN_ROOT_PANEL // НАСТРОЙКА ССЫЛОК И ДОСТУПА</span></div>
+                
+                <div style="border: 1px solid var(--border-color); padding: 14px; margin: 14px 0 22px; background: #120303;">
+                    <div class="form-group">
+                        <label>&gt;&gt; ССЫЛКА НА АРХИВ ЗА $30 (CODE #01):</label>
+                        <div style="display:flex;gap:8px;">
+                            <input type="text" id="adminLink30" class="form-input" placeholder="https://google.com...">
+                            <button class="btn" onclick="saveSecretLink('code_30', 'adminLink30')">SAVE</button>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 6px;">
+                        <label>&gt;&gt; ССЫЛКА НА АРХИВ ЗА $50 (CODE #02):</label>
+                        <div style="display:flex;gap:8px;">
+                            <input type="text" id="adminLink50" class="form-input" placeholder="https://google.com...">
+                            <button class="btn" onclick="saveSecretLink('code_50', 'adminLink50')">SAVE</button>
+                        </div>
+                    </div>
+                    <div id="adminLinkStatus" style="font-size: 0.85rem; margin-top: 8px;"></div>
+                </div>
+
                 <p style="font-size: 0.85rem; margin-bottom: 15px;">Нажмите кнопку напротив Email покупателя, чтобы открыть ему скачивание архива:</p>
                 <div id="adminUsersList">Загрузка списка пользователей...</div>
             </div>
@@ -579,7 +599,6 @@
         const ADMIN_EMAIL = "superburger780@gmail.com";
         const TELEGRAM_USERNAME = "the_boys1";
 
-        // Твои актуальные реквизиты
         const PAYMENT_PHONE_SBP = "+79104301010 (Альфа-Банк)";
         const PAYMENT_TON_WALLET = "UQBTUWXffvk6id-6cQAvCxNXQiYC4QfRwoVHjt2ylt-57iYe";
 
@@ -589,14 +608,12 @@
         const PRODUCTS = {
             code_30: {
                 id: "code_30",
-                secretDocId: "code_50",
                 title: "STANDARD_SCRIPT // v1.0",
                 priceUsd: 30,
                 priceRub: 2990
             },
             code_50: {
                 id: "code_50",
-                secretDocId: "code_30",
                 title: "PRO_CORE_SCRIPT // v2.0",
                 priceUsd: 50,
                 priceRub: 4990
@@ -775,6 +792,20 @@
             switchView('store');
         }
 
+        async function saveSecretLink(docId, inputId) {
+            const url = document.getElementById(inputId).value.trim();
+            const status = document.getElementById('adminLinkStatus');
+            if (!url) return;
+            status.innerHTML = '<span class="term-warn">Сохранение ссылки в базу...</span>';
+            try {
+                await db.collection('secrets').doc(docId).set({ code: url });
+                status.innerHTML = `<span class="term-ok">&gt;&gt; Ссылка для ${docId} успешно сохранена!</span>`;
+                renderCabinet();
+            } catch (err) {
+                status.innerHTML = `<span style="color:var(--border-bright)">Ошибка сохранения: ${err.message}</span>`;
+            }
+        }
+
         async function renderCabinet() {
             const container = document.getElementById('userCodesList');
             if (!currentUser) return;
@@ -789,7 +820,7 @@
                 if (hasAccess) {
                     let downloadUrl = "";
                     try {
-                        const secretDoc = await db.collection('secrets').doc(prod.secretDocId).get();
+                        const secretDoc = await db.collection('secrets').doc(prod.id).get();
                         if (secretDoc.exists && secretDoc.data().code) {
                             downloadUrl = secretDoc.data().code.trim();
                         }
@@ -807,7 +838,7 @@
                                 <p style="margin-bottom: 14px; color: var(--text-bright);">Ваш архив со скриптом готов к загрузке:</p>
                                 ${downloadUrl 
                                     ? `<a href="${downloadUrl}" target="_blank" class="btn" style="padding: 12px 24px; font-size: 0.95rem;">&gt;&gt; СКАЧАТЬ АРХИВ С КОДОМ (.ZIP)</a>`
-                                    : `<span class="term-warn">Ссылка ещё не найдена в базе (secrets/${prod.secretDocId}).</span>`
+                                    : `<span class="term-warn">Вставьте ссылку на архив в админ-панели ниже и нажмите SAVE.</span>`
                                 }
                             </div>
                         </div>
