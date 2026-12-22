@@ -460,7 +460,7 @@
     </header>
 
     <main class="container">
-        <!-- 1. ВИТРИНА (КАРТОЧКИ ВСЕГДА ВИДНЫ) -->
+        <!-- 1. ВИТРИНА -->
         <section id="viewStore">
             <div class="terminal-box">
                 <div class="term-line"><span class="term-prompt">&gt;&gt;connected to core_vault.pub_store</span></div>
@@ -469,7 +469,7 @@
             </div>
 
             <div class="grid" id="catalog">
-                <!-- Карточка 1 ($30) -->
+                <!-- Карточка 1 ($30 -> берёт ссылку из secrets/code_50) -->
                 <div class="card">
                     <div>
                         <div class="card-header">
@@ -490,7 +490,7 @@
                     </div>
                 </div>
 
-                <!-- Карточка 2 ($50) -->
+                <!-- Карточка 2 ($50 -> берёт ссылку из secrets/code_30) -->
                 <div class="card featured">
                     <div>
                         <div class="card-header">
@@ -572,20 +572,34 @@
     </div>
 
     <footer>
-        SYS_ADMIN CONTACT: <a href="https://t.me" target="_blank" id="footerTg">@the_boys1</a> // CORE_VAULT SYSTEM
+        SYS_ADMIN CONTACT: <a href="#" target="_blank" id="footerTg">@the_boys1</a> // CORE_VAULT SYSTEM
     </footer>
 
     <script>
         const ADMIN_EMAIL = "superburger780@gmail.com";
         const TELEGRAM_USERNAME = "the_boys1";
 
-        // Собираем ссылки через части строк, чтобы они не искажались
-        const TG_HOST = "https://t.me" + "/";
+        const TG_HOST = "https://" + "t.me/";
         document.getElementById("footerTg").href = TG_HOST + TELEGRAM_USERNAME;
 
+        // Поменяли местами secretDocId:
+        // Товар за $30 теперь берет ссылку из документа code_50,
+        // а товар за $50 — из документа code_30!
         const PRODUCTS = {
-            code_30: { id: "code_30", title: "STANDARD_SCRIPT // v1.0", priceUsd: 30, priceRub: 2990 },
-            code_50: { id: "code_50", title: "PRO_CORE_SCRIPT // v2.0", priceUsd: 50, priceRub: 4990 }
+            code_30: {
+                id: "code_30",
+                secretDocId: "code_50",
+                title: "STANDARD_SCRIPT // v1.0",
+                priceUsd: 30,
+                priceRub: 2990
+            },
+            code_50: {
+                id: "code_50",
+                secretDocId: "code_30",
+                title: "PRO_CORE_SCRIPT // v2.0",
+                priceUsd: 50,
+                priceRub: 4990
+            }
         };
 
         let currentCurrency = 'USD';
@@ -645,7 +659,6 @@
             document.getElementById('authStatus').textContent = '';
         }
 
-        // Динамическая загрузка скриптов Firebase с полными URL
         function loadScript(src) {
             return new Promise((resolve, reject) => {
                 const s = document.createElement('script');
@@ -657,7 +670,7 @@
         }
 
         async function initFirebase() {
-            const base = "https://gstatic.com" + "/firebasejs/10.12.2/";
+            const base = "https://" + "gstatic.com";
             try {
                 await loadScript(base + "firebase-app-compat.js");
                 await loadScript(base + "firebase-auth-compat.js");
@@ -668,7 +681,7 @@
                     authDomain: "sixseven-783d2" + ".firebaseapp.com",
                     databaseURL: "https://sixseven-783d2-default-rtdb.europe-west1" + ".firebasedatabase.app",
                     projectId: "sixseven-783d2",
-                    storageBucket: "sixseven-783d2.firebasestorage.app",
+                    storageBucket: "sixseven-783d2" + ".firebasestorage.app",
                     messagingSenderId: "221458157552",
                     appId: "1:221458157552:web:2f3f65ff0c449e2bc65735"
                 };
@@ -762,7 +775,8 @@
                 if (hasAccess) {
                     let downloadUrl = "";
                     try {
-                        const secretDoc = await db.collection('secrets').doc(prod.id).get();
+                        // Читаем ссылку из переназначенного документа (secretDocId)
+                        const secretDoc = await db.collection('secrets').doc(prod.secretDocId).get();
                         if (secretDoc.exists && secretDoc.data().code) {
                             downloadUrl = secretDoc.data().code.trim();
                         }
@@ -780,7 +794,7 @@
                                 <p style="margin-bottom: 14px; color: var(--text-bright);">Ваш архив со скриптом готов к загрузке:</p>
                                 ${downloadUrl 
                                     ? `<a href="${downloadUrl}" target="_blank" class="btn" style="padding: 12px 24px; font-size: 0.95rem;">&gt;&gt; СКАЧАТЬ АРХИВ С КОДОМ (.ZIP)</a>`
-                                    : `<span class="term-warn">Ссылка ещё не найдена в базе (secrets/${prod.id}).</span>`
+                                    : `<span class="term-warn">Ссылка ещё не найдена в базе (secrets/${prod.secretDocId}).</span>`
                                 }
                             </div>
                         </div>
@@ -811,8 +825,8 @@
                     return;
                 }
                 let html = '';
-                snapshot.forEach(doc => {
-                    const u = doc.data();
+                snapshot.forEach(userDoc => {
+                    const u = userDoc.data();
                     html += `
                         <div class="admin-user-row">
                             <div>
@@ -823,10 +837,10 @@
                                 </span>
                             </div>
                             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                                <button class="btn btn-outline" onclick="toggleUserAccess('${doc.id}', 'code_30', ${!u.code_30})">
+                                <button class="btn btn-outline" onclick="toggleUserAccess('${userDoc.id}', 'code_30', ${!u.code_30})">
                                     ${u.code_30 ? 'Закрыть #01' : 'Выдать #01 ($30)'}
                                 </button>
-                                <button class="btn btn-outline" onclick="toggleUserAccess('${doc.id}', 'code_50', ${!u.code_50})">
+                                <button class="btn btn-outline" onclick="toggleUserAccess('${userDoc.id}', 'code_50', ${!u.code_50})">
                                     ${u.code_50 ? 'Закрыть #02' : 'Выдать #02 ($50)'}
                                 </button>
                             </div>
