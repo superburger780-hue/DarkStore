@@ -35,7 +35,6 @@
             overflow-x: hidden;
         }
 
-        /* Эффект CRT-монитора */
         body::before {
             content: " ";
             display: block;
@@ -271,7 +270,6 @@
 
         .section-hidden { display: none !important; }
 
-        /* Авторизация */
         .auth-box {
             max-width: 440px;
             margin: 20px auto;
@@ -326,7 +324,6 @@
             border-color: var(--green-ok);
         }
 
-        /* Личный кабинет */
         .code-item {
             background: #0e0202;
             border: 1px solid var(--border-color);
@@ -361,7 +358,6 @@
             text-align: center;
         }
 
-        /* Админ панель */
         .admin-user-row {
             border: 1px solid var(--border-color);
             padding: 14px;
@@ -374,7 +370,6 @@
             background: #120303;
         }
 
-        /* Чат */
         .chat-toggle-btn {
             position: fixed;
             bottom: 20px;
@@ -465,7 +460,6 @@
     </header>
 
     <main class="container">
-        <!-- 1. ВИТРИНА МАГАЗИНА -->
         <section id="viewStore">
             <div class="terminal-box">
                 <div class="term-line"><span class="term-prompt">&gt;&gt;connected to core_vault.pub_store</span></div>
@@ -476,12 +470,11 @@
             <div class="grid" id="catalog"></div>
         </section>
 
-        <!-- 2. ВХОД И РЕГИСТРАЦИЯ -->
         <section id="viewAuth" class="section-hidden">
             <div class="auth-box">
                 <div class="auth-tabs">
-                    <button class="auth-tab active" id="tabLogin" onclick="setAuthMode('login')">[ ВХОД ]</button>
-                    <button class="auth-tab" id="tabRegister" onclick="setAuthMode('register')">[ РЕГИСТРАЦИЯ ]</button>
+                    <button class="auth-tab" id="tabLogin" onclick="setAuthMode('login')">[ ВХОД ]</button>
+                    <button class="auth-tab active" id="tabRegister" onclick="setAuthMode('register')">[ РЕГИСТРАЦИЯ ]</button>
                 </div>
 
                 <form onsubmit="handleAuthSubmit(event)">
@@ -494,12 +487,11 @@
                         <input type="password" id="authPassword" class="form-input" placeholder="******" minlength="6" required>
                     </div>
                     <div id="authStatus" class="term-line" style="margin-bottom: 12px; font-size: 0.85rem;"></div>
-                    <button type="submit" class="btn" style="width: 100%;" id="authSubmitBtn">&gt;&gt; ВОЙТИ В СИСТЕМУ</button>
+                    <button type="submit" class="btn" style="width: 100%;" id="authSubmitBtn">&gt;&gt; СОЗДАТЬ АККАУНТ</button>
                 </form>
             </div>
         </section>
 
-        <!-- 3. ЛИЧНЫЙ КАБИНЕТ ПОКУПАТЕЛЯ И АДМИН-ПАНЕЛЬ -->
         <section id="viewCabinet" class="section-hidden">
             <div class="terminal-box">
                 <div class="term-line"><span class="term-prompt">&gt;&gt;USER_SESSION:</span> <span class="term-ok" id="cabinetUserEmail">loading...</span></div>
@@ -508,7 +500,6 @@
 
             <div id="userCodesList"></div>
 
-            <!-- Панель администратора -->
             <div id="adminPanel" class="terminal-box section-hidden" style="border-color: var(--amber); margin-top: 30px;">
                 <div class="term-line"><span class="term-warn">&gt;&gt; ADMIN_ROOT_PANEL // ВЫДАЧА ДОСТУПА ПОКУПАТЕЛЯМ</span></div>
                 <p style="font-size: 0.85rem; margin-bottom: 15px;">Нажмите кнопку напротив Email покупателя, чтобы открыть ему скачивание архива:</p>
@@ -517,7 +508,6 @@
         </section>
     </main>
 
-    <!-- Чат поддержки -->
     <button class="chat-toggle-btn" onclick="toggleChat()">[&gt;&gt; LIVE_CHAT]</button>
     <div class="chat-window" id="chatWindow">
         <div class="chat-header">
@@ -540,7 +530,6 @@
         SYS_ADMIN CONTACT: <a href="https://t.me" target="_blank">@the_boys1</a> // CORE_VAULT SYSTEM
     </footer>
 
-    <!-- Полные ссылки подключения Firebase SDK -->
     <script src="https://gstatic.com"></script>
     <script src="https://gstatic.com"></script>
     <script src="https://gstatic.com"></script>
@@ -575,7 +564,7 @@
         ];
 
         let currentCurrency = 'USD';
-        let authMode = 'login';
+        let authMode = 'register';
         let currentUser = null;
         let userAccessData = { code_30: false, code_50: false };
 
@@ -611,7 +600,6 @@
             `).join('');
         }
 
-        // Отрисовываем карточки сразу при загрузке страницы
         renderStore();
 
         function switchView(view) {
@@ -652,7 +640,6 @@
             document.getElementById('authStatus').textContent = '';
         }
 
-        // Инициализация Firebase
         const firebaseConfig = {
             apiKey: "AIzaSyCDPUU6D1zNv-S6yBrGLiy7F-3eFaoDZlg",
             authDomain: "firebaseapp.com",
@@ -667,7 +654,9 @@
         let db = null;
 
         if (typeof firebase !== 'undefined') {
-            firebase.initializeApp(firebaseConfig);
+            if (!firebase.apps.length) {
+                firebase.initializeApp(firebaseConfig);
+            }
             auth = firebase.auth();
             db = firebase.firestore();
 
@@ -706,7 +695,7 @@
             e.preventDefault();
             const statusEl = document.getElementById('authStatus');
             if (!auth) {
-                statusEl.innerHTML = '<span style="color:var(--border-bright)">База данных не загрузилась. Обновите страницу.</span>';
+                statusEl.innerHTML = '<span style="color:var(--border-bright)">Ошибка загрузки SDK Firebase. Обновите страницу.</span>';
                 return;
             }
 
