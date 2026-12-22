@@ -165,7 +165,7 @@
 
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 26px;
         }
 
@@ -537,41 +537,18 @@
     </div>
 
     <footer>
-        SYS_ADMIN CONTACT: <a href="https://t.me" target="_blank" id="footerTgLink">@the_boys1</a> // CORE_VAULT SYSTEM
+        SYS_ADMIN CONTACT: <a href="https://t.me" target="_blank">@the_boys1</a> // CORE_VAULT SYSTEM
     </footer>
 
-    <!-- Firebase SDK -->
+    <!-- Полные ссылки подключения Firebase SDK -->
     <script src="https://gstatic.com"></script>
     <script src="https://gstatic.com"></script>
     <script src="https://gstatic.com"></script>
 
     <script>
-        // ==========================================
-        // 1. НАСТРОЙКИ FIREBASE
-        // ==========================================
-        const firebaseConfig = {
-            apiKey: "AIzaSyCDPUU6D1zNv-S6yBrGLiy7F-3eFaoDZlg",
-            authDomain: "firebaseapp.com",
-            databaseURL: "https://firebasedatabase.app",
-            projectId: "sixseven-783d2",
-            storageBucket: "sixseven-783d2.firebasestorage.app",
-            messagingSenderId: "221458157552",
-            appId: "1:221458157552:web:2f3f65ff0c449e2bc65735"
-        };
-
-        // ==========================================
-        // 2. ДАННЫЕ АДМИНА (ВПИСАНЫ)
-        // ==========================================
         const ADMIN_EMAIL = "superburger780@gmail.com";
         const TELEGRAM_USERNAME = "the_boys1";
 
-        firebase.initializeApp(firebaseConfig);
-        const auth = firebase.auth();
-        const db = firebase.firestore();
-
-        // ==========================================
-        // 3. ДВА ТВОИХ КОДА ($30 И $50)
-        // ==========================================
         const PRODUCTS = [
             {
                 id: "code_30",
@@ -609,38 +586,8 @@
             return `https://t.me{TELEGRAM_USERNAME}?text=${encodeURIComponent(msg)}`;
         }
 
-        function switchView(view) {
-            ['viewStore', 'viewAuth', 'viewCabinet'].forEach(id => {
-                document.getElementById(id).classList.add('section-hidden');
-            });
-            ['btnNavStore', 'btnNavAuth', 'btnNavCabinet'].forEach(id => {
-                document.getElementById(id).classList.remove('active');
-            });
-
-            if (view === 'store') {
-                document.getElementById('viewStore').classList.remove('section-hidden');
-                document.getElementById('btnNavStore').classList.add('active');
-                renderStore();
-            } else if (view === 'auth') {
-                document.getElementById('viewAuth').classList.remove('section-hidden');
-                document.getElementById('btnNavAuth').classList.add('active');
-            } else if (view === 'cabinet') {
-                document.getElementById('viewCabinet').classList.remove('section-hidden');
-                document.getElementById('btnNavCabinet').classList.add('active');
-                renderCabinet();
-            }
-        }
-
         function formatPrice(item) {
             return currentCurrency === 'USD' ? `$${item.priceUsd}` : `${item.priceRub.toLocaleString('ru-RU')} ₽`;
-        }
-
-        function setCurrency(curr, btn) {
-            currentCurrency = curr;
-            document.querySelectorAll('.currency-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            renderStore();
-            if (currentUser) renderCabinet();
         }
 
         function renderStore() {
@@ -664,6 +611,39 @@
             `).join('');
         }
 
+        // Отрисовываем карточки сразу при загрузке страницы
+        renderStore();
+
+        function switchView(view) {
+            ['viewStore', 'viewAuth', 'viewCabinet'].forEach(id => {
+                document.getElementById(id).classList.add('section-hidden');
+            });
+            ['btnNavStore', 'btnNavAuth', 'btnNavCabinet'].forEach(id => {
+                document.getElementById(id).classList.remove('active');
+            });
+
+            if (view === 'store') {
+                document.getElementById('viewStore').classList.remove('section-hidden');
+                document.getElementById('btnNavStore').classList.add('active');
+                renderStore();
+            } else if (view === 'auth') {
+                document.getElementById('viewAuth').classList.remove('section-hidden');
+                document.getElementById('btnNavAuth').classList.add('active');
+            } else if (view === 'cabinet') {
+                document.getElementById('viewCabinet').classList.remove('section-hidden');
+                document.getElementById('btnNavCabinet').classList.add('active');
+                renderCabinet();
+            }
+        }
+
+        function setCurrency(curr, btn) {
+            currentCurrency = curr;
+            document.querySelectorAll('.currency-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderStore();
+            if (currentUser) renderCabinet();
+        }
+
         function setAuthMode(mode) {
             authMode = mode;
             document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
@@ -672,9 +652,64 @@
             document.getElementById('authStatus').textContent = '';
         }
 
+        // Инициализация Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyCDPUU6D1zNv-S6yBrGLiy7F-3eFaoDZlg",
+            authDomain: "firebaseapp.com",
+            databaseURL: "https://firebasedatabase.app",
+            projectId: "sixseven-783d2",
+            storageBucket: "sixseven-783d2.firebasestorage.app",
+            messagingSenderId: "221458157552",
+            appId: "1:221458157552:web:2f3f65ff0c449e2bc65735"
+        };
+
+        let auth = null;
+        let db = null;
+
+        if (typeof firebase !== 'undefined') {
+            firebase.initializeApp(firebaseConfig);
+            auth = firebase.auth();
+            db = firebase.firestore();
+
+            auth.onAuthStateChanged((user) => {
+                currentUser = user;
+                renderStore();
+                if (user) {
+                    document.getElementById('btnNavAuth').classList.add('section-hidden');
+                    document.getElementById('btnNavCabinet').classList.remove('section-hidden');
+                    document.getElementById('btnLogout').classList.remove('section-hidden');
+                    document.getElementById('cabinetUserEmail').textContent = user.email;
+                    document.getElementById('chatContact').value = user.email;
+
+                    db.collection('users').doc(user.uid).onSnapshot((doc) => {
+                        if (doc.exists) {
+                            userAccessData = doc.data();
+                            renderCabinet();
+                        }
+                    });
+
+                    if (user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+                        document.getElementById('adminPanel').classList.remove('section-hidden');
+                        loadAdminUsers();
+                    } else {
+                        document.getElementById('adminPanel').classList.add('section-hidden');
+                    }
+                } else {
+                    document.getElementById('btnNavAuth').classList.remove('section-hidden');
+                    document.getElementById('btnNavCabinet').classList.add('section-hidden');
+                    document.getElementById('btnLogout').classList.add('section-hidden');
+                }
+            });
+        }
+
         async function handleAuthSubmit(e) {
             e.preventDefault();
             const statusEl = document.getElementById('authStatus');
+            if (!auth) {
+                statusEl.innerHTML = '<span style="color:var(--border-bright)">База данных не загрузилась. Обновите страницу.</span>';
+                return;
+            }
+
             const email = document.getElementById('authEmail').value.trim();
             const pass = document.getElementById('authPassword').value;
             statusEl.innerHTML = '<span class="term-warn">Подключение к базе...</span>';
@@ -699,39 +734,9 @@
         }
 
         function logoutUser() {
-            auth.signOut();
+            if (auth) auth.signOut();
             switchView('store');
         }
-
-        auth.onAuthStateChanged((user) => {
-            currentUser = user;
-            renderStore();
-            if (user) {
-                document.getElementById('btnNavAuth').classList.add('section-hidden');
-                document.getElementById('btnNavCabinet').classList.remove('section-hidden');
-                document.getElementById('btnLogout').classList.remove('section-hidden');
-                document.getElementById('cabinetUserEmail').textContent = user.email;
-                document.getElementById('chatContact').value = user.email;
-
-                db.collection('users').doc(user.uid).onSnapshot((doc) => {
-                    if (doc.exists) {
-                        userAccessData = doc.data();
-                        renderCabinet();
-                    }
-                });
-
-                if (user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
-                    document.getElementById('adminPanel').classList.remove('section-hidden');
-                    loadAdminUsers();
-                } else {
-                    document.getElementById('adminPanel').classList.add('section-hidden');
-                }
-            } else {
-                document.getElementById('btnNavAuth').classList.remove('section-hidden');
-                document.getElementById('btnNavCabinet').classList.add('section-hidden');
-                document.getElementById('btnLogout').classList.add('section-hidden');
-            }
-        });
 
         async function renderCabinet() {
             const container = document.getElementById('userCodesList');
@@ -840,8 +845,6 @@
             box.innerHTML += `<div class="msg msg-sys">&gt;&gt; Нажмите <a href="${directChatLink}" target="_blank" style="color:var(--green-ok);font-weight:bold;">[ОТКРЫТЬ TELEGRAM]</a>, чтобы отправить это сообщение админу напрямую.</div>`;
             box.scrollTop = box.scrollHeight;
         }
-
-        renderStore();
     </script>
 </body>
 </html>
