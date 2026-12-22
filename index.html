@@ -465,7 +465,7 @@
             <div class="terminal-box">
                 <div class="term-line"><span class="term-prompt">&gt;&gt;connected to core_vault.pub_store</span></div>
                 <div class="term-line">1. Создайте аккаунт через <span class="term-ok">[LOGIN / REGISTER]</span></div>
-                <div class="term-line">2. Нажмите <span class="term-ok">[BUY]</span> — откроется Telegram для оплаты (СБП / Карта / Crypto) и активации <span class="term-ok">[CABINET]</span></div>
+                <div class="term-line">2. Нажмите <span class="term-ok">[BUY]</span> — откроется Telegram с реквизитами для оплаты (СБП / USDT TON) и активации <span class="term-ok">[CABINET]</span></div>
             </div>
 
             <div class="grid" id="catalog">
@@ -579,6 +579,10 @@
         const ADMIN_EMAIL = "superburger780@gmail.com";
         const TELEGRAM_USERNAME = "the_boys1";
 
+        // Твои актуальные реквизиты
+        const PAYMENT_PHONE_SBP = "+79104301010 (Альфа-Банк)";
+        const PAYMENT_TON_WALLET = "UQBTUWXffvk6id-6cQAvCxNXQiYC4QfRwoVHjt2ylt-57iYe";
+
         const TG_HOST = "https://" + "t.me/";
         document.getElementById("footerTg").href = TG_HOST + TELEGRAM_USERNAME;
 
@@ -621,9 +625,15 @@
 
         function buyProduct(prodId) {
             const prod = PRODUCTS[prodId];
-            const priceText = currentCurrency === 'USD' ? `$${prod.priceUsd} (USDT/TON)` : `${prod.priceRub} ₽ (СБП/Карта)`;
-            const userEmailText = currentUser ? currentUser.email : "ещё не вошёл в кабинет";
-            const msg = `Привет! Хочу купить ${prod.title} за ${priceText}.\nМой Email на сайте: ${userEmailText}\nЖду реквизиты для оплаты.`;
+            const userEmailText = currentUser ? currentUser.email : "ещё не зарегистрирован";
+            let msg = "";
+
+            if (currentCurrency === 'USD') {
+                msg = `Привет! Покупаю ${prod.title} ($${prod.priceUsd}).\nМой Email на сайте: ${userEmailText}\n\nПеревожу ${prod.priceUsd} USDT / TON (сеть TON) на кошелёк:\n${PAYMENT_TON_WALLET}`;
+            } else {
+                msg = `Привет! Покупаю ${prod.title} (${prod.priceRub} ₽).\nМой Email на сайте: ${userEmailText}\n\nПеревожу ${prod.priceRub} ₽ по СБП на номер:\n${PAYMENT_PHONE_SBP}`;
+            }
+
             window.open(`${TG_HOST}${TELEGRAM_USERNAME}?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
