@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CORE_VAULT // Магазин скриптов и личный кабинет</title>
+    <style>
+        :root {
+            --bg-color: #120404;
+            --bg-panel: #1b0606;
+            --border-color: #5c1919;
+            --border-bright: #ff3b30;
+            --text-main: #ff6b5b;
+            --text-bright: #ff9e94;
+            --text-muted: #a6443d;
+            --green-ok: #39ff14;
+            --amber: #ffaa00;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Courier New", Courier, "Lucida Console", monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Эффект CRT-монитора */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.45) 50%);
+            background-size: 100% 4px;
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 55%, rgba(0, 0, 0, 0.65) 100%);
+            pointer-events: none;
+            z-index: 998;
+        }
+
+        header {
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: rgba(24, 5, 5, 0.96);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--text-bright);
+            text-shadow: 0 0 8px rgba(255, 59, 48, 0.6);
+            cursor: pointer;
+        }
+
+        .logo span {
+            color: var(--green-ok);
+            text-shadow: 0 0 8px rgba(57, 255, 20, 0.6);
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .currency-switch {
+            display: flex;
+            border: 1px solid var(--border-bright);
+            background: #0d0202;
+        }
+
+        .currency-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 6px 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .currency-btn.active {
+            background: var(--border-bright);
+            color: #0d0202;
+        }
+
+        .nav-btn {
+            background: #0d0202;
+            border: 1px solid var(--green-ok);
+            color: var(--green-ok);
+            padding: 6px 12px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--green-ok);
+            color: #050f02;
+        }
+
+        .nav-btn.danger {
+            border-color: var(--border-bright);
+            color: var(--text-bright);
+        }
+
+        .nav-btn.danger:hover {
+            background: var(--border-bright);
+            color: #0d0202;
+        }
+
+        .container {
+            max-width: 960px;
+            width: 100%;
+            margin: 30px auto;
+            padding: 0 20px 80px;
+            flex-grow: 1;
+        }
+
+        .terminal-box {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 20px rgba(255, 30, 30, 0.08);
+        }
+
+        .term-line {
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+            word-break: break-word;
+        }
+
+        .term-prompt { color: var(--text-bright); font-weight: bold; }
+        .term-ok { color: var(--green-ok); font-weight: bold; text-shadow: 0 0 6px rgba(57, 255, 20, 0.5); }
+        .term-warn { color: var(--amber); }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 26px;
+        }
+
+        .card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card.featured {
+            border-color: var(--border-bright);
+            box-shadow: 0 0 18px rgba(255, 59, 48, 0.12);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+            font-size: 0.85rem;
+        }
+
+        .card h3 {
+            color: var(--text-bright);
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+        }
+
+        .card-list {
+            list-style: none;
+            margin-bottom: 22px;
+            font-size: 0.88rem;
+            flex-grow: 1;
+        }
+
+        .card-list li {
+            margin-bottom: 6px;
+            padding-left: 16px;
+            position: relative;
+            color: var(--text-bright);
+        }
+
+        .card-list li::before {
+            content: "+";
+            color: var(--green-ok);
+            position: absolute;
+            left: 0;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .price {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--text-bright);
+        }
+
+        .btn {
+            padding: 9px 16px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-decoration: none;
+            border: 1px solid var(--border-bright);
+            background: var(--border-bright);
+            color: #0d0202;
+            text-transform: uppercase;
+            transition: 0.15s;
+        }
+
+        .btn:hover {
+            background: var(--green-ok);
+            border-color: var(--green-ok);
+            color: #050f02;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--green-ok);
+            border-color: var(--green-ok);
+        }
+
+        .btn-outline:hover {
+            background: var(--green-ok);
+            color: #050f02;
+        }
+
+        .section-hidden { display: none !important; }
+
+        /* Авторизация */
+        .auth-box {
+            max-width: 440px;
+            margin: 20px auto;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-bright);
+            padding: 26px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .auth-tab {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .auth-tab.active {
+            color: var(--green-ok);
+            border-bottom: 2px solid var(--green-ok);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            color: var(--text-bright);
+        }
+
+        .form-input {
+            width: 100%;
+            background: #0b0202;
+            border: 1px solid var(--border-color);
+            color: var(--text-bright);
+            padding: 10px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--green-ok);
+        }
+
+        /* Личный кабинет */
+        .code-item {
+            background: #0e0202;
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .code-item.unlocked {
+            border-color: var(--green-ok);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .locked-banner {
+            padding: 18px;
+            border: 1px dashed var(--border-bright);
+            background: rgba(255, 59, 48, 0.06);
+            text-align: center;
+        }
+
+        .unlocked-banner {
+            padding: 20px;
+            border: 1px dashed var(--green-ok);
+            background: rgba(57, 255, 20, 0.05);
+            text-align: center;
+        }
+
+        /* Админ панель */
+        .admin-user-row {
+            border: 1px solid var(--border-color);
+            padding: 14px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: #120303;
+        }
+
+        /* Чат */
+        .chat-toggle-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--bg-panel);
+            border: 1px solid var(--green-ok);
+            color: var(--green-ok);
+            padding: 11px 16px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 950;
+            box-shadow: 0 0 12px rgba(57, 255, 20, 0.25);
+        }
+
+        .chat-window {
+            display: none;
+            position: fixed;
+            bottom: 72px;
+            right: 20px;
+            width: 340px;
+            max-width: calc(100vw - 40px);
+            background: var(--bg-panel);
+            border: 1px solid var(--border-bright);
+            z-index: 950;
+            flex-direction: column;
+        }
+
+        .chat-window.open { display: flex; }
+
+        .chat-header {
+            background: #260808;
+            border-bottom: 1px solid var(--border-bright);
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--text-bright);
+        }
+
+        .chat-messages {
+            height: 200px;
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.85rem;
+        }
+
+        .msg { padding: 8px; border: 1px solid var(--border-color); word-break: break-word; }
+        .msg-sys { border-left: 2px solid var(--green-ok); color: var(--text-bright); }
+        .msg-user { border-right: 2px solid var(--border-bright); color: var(--amber); align-self: flex-end; }
+
+        .chat-form {
+            border-top: 1px solid var(--border-color);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        footer a { color: var(--green-ok); text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo" onclick="switchView('store')">&gt;&gt;CORE_<span>VAULT</span>.pub</div>
+        <div class="header-controls">
+            <div class="currency-switch">
+                <button class="currency-btn active" onclick="setCurrency('USD', this)">$ USD</button>
+                <button class="currency-btn" onclick="setCurrency('RUB', this)">₽ RUB</button>
+            </div>
+            <button class="nav-btn active" id="btnNavStore" onclick="switchView('store')">[STORE]</button>
+            <button class="nav-btn" id="btnNavAuth" onclick="switchView('auth')">[LOGIN / REGISTER]</button>
+            <button class="nav-btn section-hidden" id="btnNavCabinet" onclick="switchView('cabinet')">[CABINET]</button>
+            <button class="nav-btn danger section-hidden" id="btnLogout" onclick="logoutUser()">[EXIT]</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- 1. ВИТРИНА МАГАЗИНА -->
+        <section id="viewStore">
+            <div class="terminal-box">
+                <div class="term-line"><span class="term-prompt">&gt;&gt;connected to core_vault.pub_store</span></div>
+                <div class="term-line">1. Создайте аккаунт через <span class="term-ok">[LOGIN / REGISTER]</span></div>
+                <div class="term-line">2. Оплатите нужный скрипт — кнопка скачивания архива появится в вашем <span class="term-ok">[CABINET]</span></div>
+            </div>
+
+            <div class="grid" id="catalog"></div>
+        </section>
+
+        <!-- 2. ВХОД И РЕГИСТРАЦИЯ -->
+        <section id="viewAuth" class="section-hidden">
+            <div class="auth-box">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" id="tabLogin" onclick="setAuthMode('login')">[ ВХОД ]</button>
+                    <button class="auth-tab" id="tabRegister" onclick="setAuthMode('register')">[ РЕГИСТРАЦИЯ ]</button>
+                </div>
+
+                <form onsubmit="handleAuthSubmit(event)">
+                    <div class="form-group">
+                        <label>&gt;&gt; EMAIL ПОЛЬЗОВАТЕЛЯ:</label>
+                        <input type="email" id="authEmail" class="form-input" placeholder="user@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>&gt;&gt; ПАРОЛЬ (минимум 6 символов):</label>
+                        <input type="password" id="authPassword" class="form-input" placeholder="******" minlength="6" required>
+                    </div>
+                    <div id="authStatus" class="term-line" style="margin-bottom: 12px; font-size: 0.85rem;"></div>
+                    <button type="submit" class="btn" style="width: 100%;" id="authSubmitBtn">&gt;&gt; ВОЙТИ В СИСТЕМУ</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 3. ЛИЧНЫЙ КАБИНЕТ ПОКУПАТЕЛЯ И АДМИН-ПАНЕЛЬ -->
+        <section id="viewCabinet" class="section-hidden">
+            <div class="terminal-box">
+                <div class="term-line"><span class="term-prompt">&gt;&gt;USER_SESSION:</span> <span class="term-ok" id="cabinetUserEmail">loading...</span></div>
+                <div class="term-line">Здесь находятся ваши купленные архивы. После оплаты доступ открывается в течение нескольких минут.</div>
+            </div>
+
+            <div id="userCodesList"></div>
+
+            <!-- Панель администратора (видна только твоему ADMIN_EMAIL) -->
+            <div id="adminPanel" class="terminal-box section-hidden" style="border-color: var(--amber); margin-top: 30px;">
+                <div class="term-line"><span class="term-warn">&gt;&gt; ADMIN_ROOT_PANEL // ВЫДАЧА ДОСТУПА ПОКУПАТЕЛЯМ</span></div>
+                <p style="font-size: 0.85rem; margin-bottom: 15px;">Нажмите кнопку напротив Email покупателя, чтобы открыть ему скачивание архива:</p>
+                <div id="adminUsersList">Загрузка списка пользователей...</div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Чат поддержки -->
+    <button class="chat-toggle-btn" onclick="toggleChat()">[&gt;&gt; LIVE_CHAT]</button>
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <span>ADMIN_CHANNEL // ONLINE</span>
+            <button style="background:none;border:none;color:var(--text-bright);cursor:pointer;" onclick="toggleChat()">[X]</button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="msg msg-sys">&gt;&gt; Укажите ваш Email после оплаты или задайте вопрос разработчику.</div>
+        </div>
+        <form class="chat-form" onsubmit="sendChatMessage(event)">
+            <input type="text" id="chatContact" class="form-input" style="padding:7px;font-size:0.85rem;" placeholder="Ваш Email или @Telegram" required>
+            <div style="display:flex;gap:6px;">
+                <input type="text" id="chatText" class="form-input" style="padding:7px;font-size:0.85rem;" placeholder="Сообщение..." required>
+                <button type="submit" class="btn" style="padding:7px 12px;">SEND</button>
+            </div>
+        </form>
+    </div>
+
+    <footer>
+        SYS_ADMIN CONTACT: <a href="https://t.me" target="_blank" id="footerTgLink">@telegram_link</a> // CORE_VAULT SYSTEM
+    </footer>
+
+    <!-- Firebase SDK -->
+    <script src="https://gstatic.com"></script>
+    <script src="https://gstatic.com"></script>
+    <script src="https://gstatic.com"></script>
+
+    <script>
+        // ==========================================
+        // 1. ТВОИ НАСТРОЙКИ FIREBASE (УЖЕ ВПИСАНЫ!)
+        // ==========================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyCDPUU6D1zNv-S6yBrGLiy7F-3eFaoDZlg",
+            authDomain: "sixseven-783d2.firebaseapp.com",
+            databaseURL: "https://sixseven-783d2-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "sixseven-783d2",
+            storageBucket: "sixseven-783d2.firebasestorage.app",
+            messagingSenderId: "221458157552",
+            appId: "1:221458157552:web:2f3f65ff0c449e2bc65735"
+        };
+
+        // ==========================================
+        // 2. НАСТРОЙКИ АДМИНА И КОНТАКТОВ (ЗАПОЛНИ ЭТО)
+        // ==========================================
+        const ADMIN_EMAIL = "твой_email@gmail.com"; // Впиши свой Email, под которым зарегистрируешься на сайте
+        const TELEGRAM_USERNAME = "твой_ник_в_тг";  // Впиши свой ник в Telegram без @
+        const TG_BOT_TOKEN = ""; // Необязательно: токен от @BotFather для уведомлений из чата
+        const TG_CHAT_ID = "";   // Необязательно: твой цифровой ID в Telegram
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        const tgUrl = `https://t.me{TELEGRAM_USERNAME}`;
+        const footerLink = document.getElementById('footerTgLink');
+        footerLink.href = tgUrl;
+        footerLink.textContent = `@${TELEGRAM_USERNAME}`;
+
+        // ==========================================
+        // 3. ДВА ТВОИХ КОДА ($30 И $50)
+        // ==========================================
+        const PRODUCTS = [
+            {
+                id: "code_30",
+                title: "STANDARD_SCRIPT // v1.0",
+                tag: "CODE #01",
+                badge: "BASIC",
+                featured: false,
+                desc: "Базовый рабочий скрипт в ZIP-архиве с инструкцией по запуску. Открывается в личном кабинете.",
+                features: ["Чистый исходный код", "Подробная инструкция", "Доступ к архиву в личном кабинете"],
+                priceUsd: 30,
+                priceRub: 2990,
+                buyUrl: "https://lava.top" // Вставь ссылку на оплату первого кода ($30)
+            },
+            {
+                id: "code_50",
+                title: "PRO_CORE_SCRIPT // v2.0",
+                tag: "CODE #02",
+                badge: "FULL ACCESS",
+                featured: true,
+                desc: "Расширенная версия кода со всеми модулями и поддержкой. Открывается в личном кабинете.",
+                features: ["Максимальный функционал", "Полный исходный код без привязок", "Приоритетная поддержка"],
+                priceUsd: 50,
+                priceRub: 4990,
+                buyUrl: "https://lava.top" // Вставь ссылку на оплату второго кода ($50)
+            }
+        ];
+
+        let currentCurrency = 'USD';
+        let authMode = 'login';
+        let currentUser = null;
+        let userAccessData = { code_30: false, code_50: false };
+
+        function switchView(view) {
+            ['viewStore', 'viewAuth', 'viewCabinet'].forEach(id => {
+                document.getElementById(id).classList.add('section-hidden');
+            });
+            ['btnNavStore', 'btnNavAuth', 'btnNavCabinet'].forEach(id => {
+                document.getElementById(id).classList.remove('active');
+            });
+
+            if (view === 'store') {
+                document.getElementById('viewStore').classList.remove('section-hidden');
+                document.getElementById('btnNavStore').classList.add('active');
+            } else if (view === 'auth') {
+                document.getElementById('viewAuth').classList.remove('section-hidden');
+                document.getElementById('btnNavAuth').classList.add('active');
+            } else if (view === 'cabinet') {
+                document.getElementById('viewCabinet').classList.remove('section-hidden');
+                document.getElementById('btnNavCabinet').classList.add('active');
+                renderCabinet();
+            }
+        }
+
+        function formatPrice(item) {
+            return currentCurrency === 'USD' ? `$${item.priceUsd}` : `${item.priceRub.toLocaleString('ru-RU')} ₽`;
+        }
+
+        function setCurrency(curr, btn) {
+            currentCurrency = curr;
+            document.querySelectorAll('.currency-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderStore();
+        }
+
+        function renderStore() {
+            const container = document.getElementById('catalog');
+            container.innerHTML = PRODUCTS.map(p => `
+                <div class="card ${p.featured ? 'featured' : ''}">
+                    <div>
+                        <div class="card-header">
+                            <span class="term-ok">[${p.tag}]</span>
+                            <span class="term-warn">${p.badge}</span>
+                        </div>
+                        <h3>&gt;&gt; ${p.title}</h3>
+                        <p>${p.desc}</p>
+                        <ul class="card-list">${p.features.map(f => `<li>${f}</li>`).join('')}</ul>
+                    </div>
+                    <div class="card-footer">
+                        <div class="price">${formatPrice(p)}</div>
+                        <a href="${p.buyUrl}" target="_blank" class="btn">BUY // КУПИТЬ</a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+            document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+            document.getElementById('authSubmitBtn').textContent = mode === 'login' ? '>> ВОЙТИ В СИСТЕМУ' : '>> СОЗДАТЬ АККАУНТ';
+            document.getElementById('authStatus').textContent = '';
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const statusEl = document.getElementById('authStatus');
+            const email = document.getElementById('authEmail').value.trim();
+            const pass = document.getElementById('authPassword').value;
+            statusEl.innerHTML = '<span class="term-warn">Подключение к базе...</span>';
+
+            try {
+                if (authMode === 'register') {
+                    const cred = await auth.createUserWithEmailAndPassword(email, pass);
+                    await db.collection('users').doc(cred.user.uid).set({
+                        email: email,
+                        code_30: false,
+                        code_50: false,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                } else {
+                    await auth.signInWithEmailAndPassword(email, pass);
+                }
+                statusEl.textContent = '';
+                switchView('cabinet');
+            } catch (err) {
+                statusEl.innerHTML = `<span style="color:var(--border-bright)">Ошибка: ${err.message}</span>`;
+            }
+        }
+
+        function logoutUser() {
+            auth.signOut();
+            switchView('store');
+        }
+
+        auth.onAuthStateChanged((user) => {
+            currentUser = user;
+            if (user) {
+                document.getElementById('btnNavAuth').classList.add('section-hidden');
+                document.getElementById('btnNavCabinet').classList.remove('section-hidden');
+                document.getElementById('btnLogout').classList.remove('section-hidden');
+                document.getElementById('cabinetUserEmail').textContent = user.email;
+                document.getElementById('chatContact').value = user.email;
+
+                db.collection('users').doc(user.uid).onSnapshot((doc) => {
+                    if (doc.exists) {
+                        userAccessData = doc.data();
+                        renderCabinet();
+                    }
+                });
+
+                if (user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+                    document.getElementById('adminPanel').classList.remove('section-hidden');
+                    loadAdminUsers();
+                } else {
+                    document.getElementById('adminPanel').classList.add('section-hidden');
+                }
+            } else {
+                document.getElementById('btnNavAuth').classList.remove('section-hidden');
+                document.getElementById('btnNavCabinet').classList.add('section-hidden');
+                document.getElementById('btnLogout').classList.add('section-hidden');
+            }
+        });
+
+        async function renderCabinet() {
+            const container = document.getElementById('userCodesList');
+            if (!currentUser) return;
+
+            let html = '';
+            for (const prod of PRODUCTS) {
+                const hasAccess = userAccessData[prod.id] === true || currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
+                if (hasAccess) {
+                    let downloadUrl = "";
+                    try {
+                        const secretDoc = await db.collection('secrets').doc(prod.id).get();
+                        if (secretDoc.exists && secretDoc.data().code) {
+                            downloadUrl = secretDoc.data().code.trim();
+                        }
+                    } catch (e) {
+                        downloadUrl = "";
+                    }
+
+                    html += `
+                        <div class="code-item unlocked">
+                            <div class="code-header">
+                                <span class="term-ok">&gt;&gt; [UNLOCKED] ${prod.title}</span>
+                                <span class="term-ok">ДОСТУП РАЗРЕШЁН</span>
+                            </div>
+                            <div class="unlocked-banner">
+                                <p style="margin-bottom: 14px; color: var(--text-bright);">Ваш архив со скриптом готов к загрузке:</p>
+                                ${downloadUrl 
+                                    ? `<a href="${downloadUrl}" target="_blank" class="btn" style="display:inline-block; padding: 12px 24px; font-size: 0.95rem;">&gt;&gt; СКАЧАТЬ АРХИВ С КОДОМ (.ZIP)</a>`
+                                    : `<span class="term-warn">Ссылка ещё не найдена в базе (secrets/${prod.id}).</span>`
+                                }
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="code-item">
+                            <div class="code-header">
+                                <span style="color:var(--text-bright)">&gt;&gt; [LOCKED] ${prod.title}</span>
+                                <span class="term-warn">${formatPrice(prod)}</span>
+                            </div>
+                            <div class="locked-banner">
+                                <p style="margin-bottom:12px;">Доступ закрыт. Оплатите модуль и сообщите ваш Email (<b>${currentUser.email}</b>) в чат поддержки для активации.</p>
+                                <a href="${prod.buyUrl}" target="_blank" class="btn">ОПЛАТИТЬ ${formatPrice(prod)}</a>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            container.innerHTML = html;
+        }
+
+        function loadAdminUsers() {
+            db.collection('users').onSnapshot((snapshot) => {
+                const list = document.getElementById('adminUsersList');
+                if (snapshot.empty) {
+                    list.innerHTML = "Пользователей пока нет.";
+                    return;
+                }
+                let html = '';
+                snapshot.forEach(doc => {
+                    const u = doc.data();
+                    html += `
+                        <div class="admin-user-row">
+                            <div>
+                                <strong style="color:var(--text-bright)">${u.email}</strong><br>
+                                <span style="font-size:0.8rem;">
+                                    CODE #01 ($30): ${u.code_30 ? '<span class="term-ok">ОТКРЫТ</span>' : 'закрыт'} | 
+                                    CODE #02 ($50): ${u.code_50 ? '<span class="term-ok">ОТКРЫТ</span>' : 'закрыт'}
+                                </span>
+                            </div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <button class="btn btn-outline" onclick="toggleUserAccess('${doc.id}', 'code_30', ${!u.code_30})">
+                                    ${u.code_30 ? 'Закрыть #01' : 'Выдать #01 ($30)'}
+                                </button>
+                                <button class="btn btn-outline" onclick="toggleUserAccess('${doc.id}', 'code_50', ${!u.code_50})">
+                                    ${u.code_50 ? 'Закрыть #02' : 'Выдать #02 ($50)'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                list.innerHTML = html;
+            });
+        }
+
+        async function toggleUserAccess(uid, field, newValue) {
+            await db.collection('users').doc(uid).update({ [field]: newValue });
+        }
+
+        function toggleChat() {
+            document.getElementById('chatWindow').classList.toggle('open');
+        }
+
+        async function sendChatMessage(e) {
+            e.preventDefault();
+            const contact = document.getElementById('chatContact').value.trim();
+            const text = document.getElementById('chatText').value.trim();
+            const box = document.getElementById('chatMessages');
+
+            box.innerHTML += `<div class="msg msg-user">[${contact}]: ${text}</div>`;
+            document.getElementById('chatText').value = '';
+            box.scrollTop = box.scrollHeight;
+
+            if (TG_BOT_TOKEN && TG_CHAT_ID) {
+                try {
+                    await fetch(`https://telegram.org{TG_BOT_TOKEN}/sendMessage`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            chat_id: TG_CHAT_ID,
+                            text: `📩 Сообщение с CORE_VAULT:\nОт: ${contact}\nТекст: ${text}`
+                        })
+                    });
+                    box.innerHTML += `<div class="msg msg-sys">&gt;&gt; <span class="term-ok">DELIVERED:</span> Сообщение отправлено админу.</div>`;
+                } catch {
+                    box.innerHTML += `<div class="msg msg-sys">&gt;&gt; Напишите напрямую в ТГ: <a href="${tgUrl}" target="_blank" style="color:var(--green-ok)">@${TELEGRAM_USERNAME}</a></div>`;
+                }
+            } else {
+                box.innerHTML += `<div class="msg msg-sys">&gt;&gt; Для быстрой связи напишите в Telegram: <a href="${tgUrl}" target="_blank" style="color:var(--green-ok)">@${TELEGRAM_USERNAME}</a></div>`;
+            }
+            box.scrollTop = box.scrollHeight;
+        }
+
+        renderStore();
+    </script>
+</body>
+</html>
