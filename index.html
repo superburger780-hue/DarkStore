@@ -530,13 +530,42 @@
         SYS_ADMIN CONTACT: <a href="https://t.me" target="_blank">@the_boys1</a> // CORE_VAULT SYSTEM
     </footer>
 
-    <script src="https://gstatic.com"></script>
-    <script src="https://gstatic.com"></script>
-    <script src="https://gstatic.com"></script>
+    <script type="module">
+        import { initializeApp } from "https://gstatic.com";
+        import {
+            getAuth,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            onAuthStateChanged,
+            signOut
+        } from "https://gstatic.com";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            getDoc,
+            updateDoc,
+            collection,
+            onSnapshot,
+            serverTimestamp
+        } from "https://gstatic.com";
 
-    <script>
         const ADMIN_EMAIL = "superburger780@gmail.com";
         const TELEGRAM_USERNAME = "the_boys1";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCDPUU6D1zNv-S6yBrGLiy7F-3eFaoDZlg",
+            authDomain: "firebaseapp.com",
+            databaseURL: "https://firebasedatabase.app",
+            projectId: "sixseven-783d2",
+            storageBucket: "sixseven-783d2.firebasestorage.app",
+            messagingSenderId: "221458157552",
+            appId: "1:221458157552:web:2f3f65ff0c449e2bc65735"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
 
         const PRODUCTS = [
             {
@@ -602,7 +631,7 @@
 
         renderStore();
 
-        function switchView(view) {
+        window.switchView = function(view) {
             ['viewStore', 'viewAuth', 'viewCabinet'].forEach(id => {
                 document.getElementById(id).classList.add('section-hidden');
             });
@@ -622,110 +651,84 @@
                 document.getElementById('btnNavCabinet').classList.add('active');
                 renderCabinet();
             }
-        }
+        };
 
-        function setCurrency(curr, btn) {
+        window.setCurrency = function(curr, btn) {
             currentCurrency = curr;
             document.querySelectorAll('.currency-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             renderStore();
             if (currentUser) renderCabinet();
-        }
+        };
 
-        function setAuthMode(mode) {
+        window.setAuthMode = function(mode) {
             authMode = mode;
             document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
             document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
             document.getElementById('authSubmitBtn').textContent = mode === 'login' ? '>> ВОЙТИ В СИСТЕМУ' : '>> СОЗДАТЬ АККАУНТ';
             document.getElementById('authStatus').textContent = '';
-        }
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyCDPUU6D1zNv-S6yBrGLiy7F-3eFaoDZlg",
-            authDomain: "firebaseapp.com",
-            databaseURL: "https://firebasedatabase.app",
-            projectId: "sixseven-783d2",
-            storageBucket: "sixseven-783d2.firebasestorage.app",
-            messagingSenderId: "221458157552",
-            appId: "1:221458157552:web:2f3f65ff0c449e2bc65735"
         };
 
-        let auth = null;
-        let db = null;
-
-        if (typeof firebase !== 'undefined') {
-            if (!firebase.apps.length) {
-                firebase.initializeApp(firebaseConfig);
-            }
-            auth = firebase.auth();
-            db = firebase.firestore();
-
-            auth.onAuthStateChanged((user) => {
-                currentUser = user;
-                renderStore();
-                if (user) {
-                    document.getElementById('btnNavAuth').classList.add('section-hidden');
-                    document.getElementById('btnNavCabinet').classList.remove('section-hidden');
-                    document.getElementById('btnLogout').classList.remove('section-hidden');
-                    document.getElementById('cabinetUserEmail').textContent = user.email;
-                    document.getElementById('chatContact').value = user.email;
-
-                    db.collection('users').doc(user.uid).onSnapshot((doc) => {
-                        if (doc.exists) {
-                            userAccessData = doc.data();
-                            renderCabinet();
-                        }
-                    });
-
-                    if (user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
-                        document.getElementById('adminPanel').classList.remove('section-hidden');
-                        loadAdminUsers();
-                    } else {
-                        document.getElementById('adminPanel').classList.add('section-hidden');
-                    }
-                } else {
-                    document.getElementById('btnNavAuth').classList.remove('section-hidden');
-                    document.getElementById('btnNavCabinet').classList.add('section-hidden');
-                    document.getElementById('btnLogout').classList.add('section-hidden');
-                }
-            });
-        }
-
-        async function handleAuthSubmit(e) {
+        window.handleAuthSubmit = async function(e) {
             e.preventDefault();
             const statusEl = document.getElementById('authStatus');
-            if (!auth) {
-                statusEl.innerHTML = '<span style="color:var(--border-bright)">Ошибка загрузки SDK Firebase. Обновите страницу.</span>';
-                return;
-            }
-
             const email = document.getElementById('authEmail').value.trim();
             const pass = document.getElementById('authPassword').value;
             statusEl.innerHTML = '<span class="term-warn">Подключение к базе...</span>';
 
             try {
                 if (authMode === 'register') {
-                    const cred = await auth.createUserWithEmailAndPassword(email, pass);
-                    await db.collection('users').doc(cred.user.uid).set({
+                    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                    await setDoc(doc(db, 'users', cred.user.uid), {
                         email: email,
                         code_30: false,
                         code_50: false,
-                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                        createdAt: serverTimestamp()
                     });
                 } else {
-                    await auth.signInWithEmailAndPassword(email, pass);
+                    await signInWithEmailAndPassword(auth, email, pass);
                 }
                 statusEl.textContent = '';
-                switchView('cabinet');
+                window.switchView('cabinet');
             } catch (err) {
                 statusEl.innerHTML = `<span style="color:var(--border-bright)">Ошибка: ${err.message}</span>`;
             }
-        }
+        };
 
-        function logoutUser() {
-            if (auth) auth.signOut();
-            switchView('store');
-        }
+        window.logoutUser = function() {
+            signOut(auth);
+            window.switchView('store');
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            renderStore();
+            if (user) {
+                document.getElementById('btnNavAuth').classList.add('section-hidden');
+                document.getElementById('btnNavCabinet').classList.remove('section-hidden');
+                document.getElementById('btnLogout').classList.remove('section-hidden');
+                document.getElementById('cabinetUserEmail').textContent = user.email;
+                document.getElementById('chatContact').value = user.email;
+
+                onSnapshot(doc(db, 'users', user.uid), (snap) => {
+                    if (snap.exists()) {
+                        userAccessData = snap.data();
+                        renderCabinet();
+                    }
+                });
+
+                if (user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+                    document.getElementById('adminPanel').classList.remove('section-hidden');
+                    loadAdminUsers();
+                } else {
+                    document.getElementById('adminPanel').classList.add('section-hidden');
+                }
+            } else {
+                document.getElementById('btnNavAuth').classList.remove('section-hidden');
+                document.getElementById('btnNavCabinet').classList.add('section-hidden');
+                document.getElementById('btnLogout').classList.add('section-hidden');
+            }
+        });
 
         async function renderCabinet() {
             const container = document.getElementById('userCodesList');
@@ -738,9 +741,9 @@
                 if (hasAccess) {
                     let downloadUrl = "";
                     try {
-                        const secretDoc = await db.collection('secrets').doc(prod.id).get();
-                        if (secretDoc.exists && secretDoc.data().code) {
-                            downloadUrl = secretDoc.data().code.trim();
+                        const secretSnap = await getDoc(doc(db, 'secrets', prod.id));
+                        if (secretSnap.exists() && secretSnap.data().code) {
+                            downloadUrl = secretSnap.data().code.trim();
                         }
                     } catch (e) {
                         downloadUrl = "";
@@ -780,15 +783,15 @@
         }
 
         function loadAdminUsers() {
-            db.collection('users').onSnapshot((snapshot) => {
+            onSnapshot(collection(db, 'users'), (snapshot) => {
                 const list = document.getElementById('adminUsersList');
                 if (snapshot.empty) {
                     list.innerHTML = "Пользователей пока нет.";
                     return;
                 }
                 let html = '';
-                snapshot.forEach(doc => {
-                    const u = doc.data();
+                snapshot.forEach(userDoc => {
+                    const u = userDoc.data();
                     html += `
                         <div class="admin-user-row">
                             <div>
@@ -799,10 +802,10 @@
                                 </span>
                             </div>
                             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                                <button class="btn btn-outline" onclick="toggleUserAccess('${doc.id}', 'code_30', ${!u.code_30})">
+                                <button class="btn btn-outline" onclick="toggleUserAccess('${userDoc.id}', 'code_30', ${!u.code_30})">
                                     ${u.code_30 ? 'Закрыть #01' : 'Выдать #01 ($30)'}
                                 </button>
-                                <button class="btn btn-outline" onclick="toggleUserAccess('${doc.id}', 'code_50', ${!u.code_50})">
+                                <button class="btn btn-outline" onclick="toggleUserAccess('${userDoc.id}', 'code_50', ${!u.code_50})">
                                     ${u.code_50 ? 'Закрыть #02' : 'Выдать #02 ($50)'}
                                 </button>
                             </div>
@@ -813,15 +816,15 @@
             });
         }
 
-        async function toggleUserAccess(uid, field, newValue) {
-            await db.collection('users').doc(uid).update({ [field]: newValue });
-        }
+        window.toggleUserAccess = async function(uid, field, newValue) {
+            await updateDoc(doc(db, 'users', uid), { [field]: newValue });
+        };
 
-        function toggleChat() {
+        window.toggleChat = function() {
             document.getElementById('chatWindow').classList.toggle('open');
-        }
+        };
 
-        function sendChatMessage(e) {
+        window.sendChatMessage = function(e) {
             e.preventDefault();
             const contact = document.getElementById('chatContact').value.trim();
             const text = document.getElementById('chatText').value.trim();
@@ -833,7 +836,7 @@
             const directChatLink = `https://t.me{TELEGRAM_USERNAME}?text=${encodeURIComponent(`Вопрос с сайта (${contact}): ${text}`)}`;
             box.innerHTML += `<div class="msg msg-sys">&gt;&gt; Нажмите <a href="${directChatLink}" target="_blank" style="color:var(--green-ok);font-weight:bold;">[ОТКРЫТЬ TELEGRAM]</a>, чтобы отправить это сообщение админу напрямую.</div>`;
             box.scrollTop = box.scrollHeight;
-        }
+        };
     </script>
 </body>
 </html>
