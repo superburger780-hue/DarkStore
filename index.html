@@ -148,7 +148,7 @@
             background: var(--bg-panel);
             border: 1px solid var(--border-color);
             padding: 20px;
-            margin-bottom: 30px;
+            margin-bottom: 24px;
             box-shadow: 0 0 20px rgba(255, 30, 30, 0.08);
         }
 
@@ -161,6 +161,26 @@
         .term-prompt { color: var(--text-bright); font-weight: bold; }
         .term-ok { color: var(--green-ok); font-weight: bold; text-shadow: 0 0 6px rgba(57, 255, 20, 0.5); }
         .term-warn { color: var(--amber); }
+
+        /* Поле промокода на витрине */
+        .promo-bar {
+            background: var(--bg-panel);
+            border: 1px dashed var(--green-ok);
+            padding: 14px 18px;
+            margin-bottom: 26px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .promo-controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
 
         .grid {
             display: grid;
@@ -235,6 +255,13 @@
             font-size: 1.4rem;
             font-weight: bold;
             color: var(--text-bright);
+        }
+
+        .old-price {
+            text-decoration: line-through;
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-right: 8px;
         }
 
         .btn {
@@ -370,6 +397,26 @@
             background: #120303;
         }
 
+        .promo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #0d0202;
+            border: 1px solid var(--green-ok);
+            color: var(--green-ok);
+            padding: 5px 10px;
+            margin: 4px 6px 4px 0;
+            font-size: 0.85rem;
+        }
+
+        .promo-del {
+            background: none;
+            border: none;
+            color: var(--border-bright);
+            font-weight: bold;
+            cursor: pointer;
+        }
+
         .chat-toggle-btn {
             position: fixed;
             bottom: 20px;
@@ -468,6 +515,18 @@
                 <div class="term-line">2. Нажмите <span class="term-ok">[BUY]</span> — откроется Telegram с реквизитами для оплаты (СБП / USDT TON) и активации <span class="term-ok">[CABINET]</span></div>
             </div>
 
+            <!-- Блок ввода промокода -->
+            <div class="promo-bar">
+                <div>
+                    <span class="term-ok">&gt;&gt; PROMO_CODE:</span>
+                    <span id="promoStatusText" style="font-size: 0.85rem; color: var(--text-bright);">Есть промокод на скидку?</span>
+                </div>
+                <div class="promo-controls">
+                    <input type="text" id="promoInput" class="form-input" style="width: 170px; padding: 7px 10px; text-transform: uppercase;" placeholder="ВВЕДИТЕ КОД">
+                    <button class="btn btn-outline" onclick="applyPromoCode()">APPLY</button>
+                </div>
+            </div>
+
             <div class="grid" id="catalog">
                 <!-- Карточка 1 ($30) -->
                 <div class="card">
@@ -547,9 +606,10 @@
 
             <!-- Панель администратора -->
             <div id="adminPanel" class="terminal-box section-hidden" style="border-color: var(--amber); margin-top: 30px;">
-                <div class="term-line"><span class="term-warn">&gt;&gt; ADMIN_ROOT_PANEL // НАСТРОЙКА ССЫЛОК И ДОСТУПА</span></div>
+                <div class="term-line"><span class="term-warn">&gt;&gt; ADMIN_ROOT_PANEL // УПРАВЛЕНИЕ МАГАЗИНОМ</span></div>
                 
-                <div style="border: 1px solid var(--border-color); padding: 14px; margin: 14px 0 22px; background: #120303;">
+                <!-- Ссылки на архивы -->
+                <div style="border: 1px solid var(--border-color); padding: 14px; margin: 14px 0 18px; background: #120303;">
                     <div class="form-group">
                         <label>&gt;&gt; ССЫЛКА НА АРХИВ ЗА $30 (CODE #01):</label>
                         <div style="display:flex;gap:8px;">
@@ -565,6 +625,17 @@
                         </div>
                     </div>
                     <div id="adminLinkStatus" style="font-size: 0.85rem; margin-top: 8px;"></div>
+                </div>
+
+                <!-- Создание промокодов -->
+                <div style="border: 1px solid var(--green-ok); padding: 14px; margin-bottom: 22px; background: #0d160b;">
+                    <div class="term-line" style="margin-bottom: 10px;"><span class="term-ok">&gt;&gt; PROMO_CODES // СОЗДАТЬ ПРОМОКОД НА СКИДКУ</span></div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 10px;">
+                        <input type="text" id="newPromoName" class="form-input" style="flex:2; min-width: 140px; text-transform: uppercase;" placeholder="КОД (напр. SALE20)">
+                        <input type="number" id="newPromoDiscount" class="form-input" style="flex:1; min-width: 100px;" min="1" max="99" placeholder="Скидка %">
+                        <button class="btn" onclick="createPromoCode()">ADD PROMO</button>
+                    </div>
+                    <div id="adminPromosList" style="font-size: 0.85rem;">Загрузка промокодов...</div>
                 </div>
 
                 <p style="font-size: 0.85rem; margin-bottom: 15px;">Нажмите кнопку напротив Email покупателя, чтобы открыть ему скачивание архива:</p>
@@ -624,31 +695,87 @@
         let authMode = 'register';
         let currentUser = null;
         let userAccessData = { code_30: false, code_50: false };
+        let activePromo = null; // { code: "SALE20", discount: 20 }
         let auth = null;
         let db = null;
 
-        function formatPrice(prod) {
-            return currentCurrency === 'USD' ? `$${prod.priceUsd}` : `${prod.priceRub.toLocaleString('ru-RU')} ₽`;
+        function getDiscountedValue(basePrice) {
+            if (!activePromo) return basePrice;
+            return Math.max(1, Math.round(basePrice * (1 - activePromo.discount / 100)));
+        }
+
+        function formatPriceHtml(prod) {
+            const base = currentCurrency === 'USD' ? prod.priceUsd : prod.priceRub;
+            const finalVal = getDiscountedValue(base);
+            const symbol = currentCurrency === 'USD' ? '$' : ' ₽';
+
+            if (activePromo) {
+                const oldStr = currentCurrency === 'USD' ? `$${base}` : `${base.toLocaleString('ru-RU')} ₽`;
+                const newStr = currentCurrency === 'USD' ? `$${finalVal}` : `${finalVal.toLocaleString('ru-RU')} ₽`;
+                return `<span class="old-price">${oldStr}</span><span class="term-ok">${newStr}</span>`;
+            }
+            return currentCurrency === 'USD' ? `$${base}` : `${base.toLocaleString('ru-RU')} ₽`;
+        }
+
+        function updatePricesUI() {
+            document.getElementById('price_code_30').innerHTML = formatPriceHtml(PRODUCTS.code_30);
+            document.getElementById('price_code_50').innerHTML = formatPriceHtml(PRODUCTS.code_50);
+            if (currentUser) renderCabinet();
         }
 
         function setCurrency(curr, btn) {
             currentCurrency = curr;
             document.querySelectorAll('.currency-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            document.getElementById('price_code_30').textContent = formatPrice(PRODUCTS.code_30);
-            document.getElementById('price_code_50').textContent = formatPrice(PRODUCTS.code_50);
-            if (currentUser) renderCabinet();
+            updatePricesUI();
+        }
+
+        async function applyPromoCode() {
+            const input = document.getElementById('promoInput');
+            const statusEl = document.getElementById('promoStatusText');
+            const code = input.value.trim().toUpperCase();
+
+            if (!code) {
+                activePromo = null;
+                statusEl.innerHTML = 'Есть промокод на скидку?';
+                updatePricesUI();
+                return;
+            }
+
+            if (!db) {
+                statusEl.innerHTML = '<span class="term-warn">База ещё загружается, попробуйте через секунду.</span>';
+                return;
+            }
+
+            statusEl.innerHTML = '<span class="term-warn">Проверка промокода...</span>';
+            try {
+                const snap = await db.collection('promos').doc(code).get();
+                if (snap.exists && snap.data().discount) {
+                    const disc = Number(snap.data().discount);
+                    activePromo = { code: code, discount: disc };
+                    statusEl.innerHTML = `<span class="term-ok">Промокод ${code} активирован! Скидка -${disc}%</span>`;
+                } else {
+                    activePromo = null;
+                    statusEl.innerHTML = `<span style="color:var(--border-bright)">Промокод "${code}" не найден.</span>`;
+                }
+                updatePricesUI();
+            } catch (err) {
+                statusEl.innerHTML = `<span style="color:var(--border-bright)">Ошибка проверки: ${err.message}</span>`;
+            }
         }
 
         function buyProduct(prodId) {
             const prod = PRODUCTS[prodId];
             const userEmailText = currentUser ? currentUser.email : "ещё не зарегистрирован";
+            const promoLine = activePromo ? `\nПрименён промокод: ${activePromo.code} (-${activePromo.discount}%)` : "";
             let msg = "";
 
             if (currentCurrency === 'USD') {
-                msg = `Привет! Покупаю ${prod.title} ($${prod.priceUsd}).\nМой Email на сайте: ${userEmailText}\n\nПеревожу ${prod.priceUsd} USDT / TON (сеть TON) на кошелёк:\n${PAYMENT_TON_WALLET}`;
+                const finalUsd = getDiscountedValue(prod.priceUsd);
+                msg = `Привет! Покупаю ${prod.title} ($${finalUsd}).${promoLine}\nМой Email на сайте: ${userEmailText}\n\nПеревожу ${finalUsd} USDT / TON (сеть TON) на кошелёк:\n${PAYMENT_TON_WALLET}`;
             } else {
-                msg = `Привет! Покупаю ${prod.title} (${prod.priceRub} ₽).\nМой Email на сайте: ${userEmailText}\n\nПеревожу ${prod.priceRub} ₽ по СБП на номер:\n${PAYMENT_PHONE_SBP}`;
+                const finalRub = getDiscountedValue(prod.priceRub);
+                msg = `Привет! Покупаю ${prod.title} (${finalRub} ₽).${promoLine}\nМой Email на сайте: ${userEmailText}\n\nПеревожу ${finalRub} ₽ по СБП на номер:\n${PAYMENT_PHONE_SBP}`;
             }
 
             window.open(`${TG_HOST}${TELEGRAM_USERNAME}?text=${encodeURIComponent(msg)}`, '_blank');
@@ -739,6 +866,7 @@
                         if (isAdmin) {
                             document.getElementById('adminPanel').classList.remove('section-hidden');
                             loadAdminUsers();
+                            loadAdminPromos();
                         } else {
                             document.getElementById('adminPanel').classList.add('section-hidden');
                         }
@@ -806,6 +934,46 @@
             }
         }
 
+        // Управление промокодами в админке
+        async function createPromoCode() {
+            const nameInput = document.getElementById('newPromoName');
+            const discInput = document.getElementById('newPromoDiscount');
+            const code = nameInput.value.trim().toUpperCase();
+            const discount = Number(discInput.value);
+
+            if (!code || discount < 1 || discount > 99) {
+                alert("Введите название промокода и скидку от 1 до 99%");
+                return;
+            }
+            try {
+                await db.collection('promos').doc(code).set({ discount: discount });
+                nameInput.value = '';
+                discInput.value = '';
+            } catch (err) {
+                alert("Ошибка создания промокода: " + err.message);
+            }
+        }
+
+        async function deletePromoCode(code) {
+            await db.collection('promos').doc(code).delete();
+        }
+
+        function loadAdminPromos() {
+            db.collection('promos').onSnapshot((snapshot) => {
+                const box = document.getElementById('adminPromosList');
+                if (snapshot.empty) {
+                    box.innerHTML = '<span style="color:var(--text-muted)">Активных промокодов пока нет.</span>';
+                    return;
+                }
+                let html = '';
+                snapshot.forEach(doc => {
+                    const d = doc.data();
+                    html += `<span class="promo-badge">${doc.id} (-${d.discount}%) <button class="promo-del" onclick="deletePromoCode('${doc.id}')">[X]</button></span>`;
+                });
+                box.innerHTML = html;
+            });
+        }
+
         async function renderCabinet() {
             const container = document.getElementById('userCodesList');
             if (!currentUser) return;
@@ -848,11 +1016,11 @@
                         <div class="code-item">
                             <div class="code-header">
                                 <span style="color:var(--text-bright)">&gt;&gt; [LOCKED] ${prod.title}</span>
-                                <span class="term-warn">${formatPrice(prod)}</span>
+                                <span class="term-warn">${formatPriceHtml(prod)}</span>
                             </div>
                             <div class="locked-banner">
                                 <p style="margin-bottom:12px;">Доступ закрыт. Нажмите кнопку ниже, чтобы получить реквизиты в Telegram и активировать кабинет для <b>${currentUser.email}</b>.</p>
-                                <button class="btn" onclick="buyProduct('${prod.id}')">КУПИТЬ ЗА ${formatPrice(prod)} В TELEGRAM</button>
+                                <button class="btn" onclick="buyProduct('${prod.id}')">КУПИТЬ В TELEGRAM</button>
                             </div>
                         </div>
                     `;
