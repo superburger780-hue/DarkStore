@@ -527,7 +527,7 @@
             </div>
 
             <div class="grid" id="catalog">
-                <!-- Карточка 1 ($10) -->
+                <!-- Карточка 1 ($5) -->
                 <div class="card">
                     <div>
                         <div class="card-header">
@@ -543,12 +543,12 @@
                         </ul>
                     </div>
                     <div class="card-footer">
-                        <div class="price" id="price_code_30">$10</div>
+                        <div class="price" id="price_code_30">$5</div>
                         <button class="btn" onclick="buyProduct('code_30')">BUY // КУПИТЬ</button>
                     </div>
                 </div>
 
-                <!-- Карточка 2 ($20) -->
+                <!-- Карточка 2 ($10) -->
                 <div class="card featured">
                     <div>
                         <div class="card-header">
@@ -564,7 +564,7 @@
                         </ul>
                     </div>
                     <div class="card-footer">
-                        <div class="price" id="price_code_50">$20</div>
+                        <div class="price" id="price_code_50">$10</div>
                         <button class="btn" onclick="buyProduct('code_50')">BUY // КУПИТЬ</button>
                     </div>
                 </div>
@@ -610,14 +610,14 @@
                 <!-- Ссылки на архивы -->
                 <div style="border: 1px solid var(--border-color); padding: 14px; margin: 14px 0 18px; background: #120303;">
                     <div class="form-group">
-                        <label>&gt;&gt; ССЫЛКА НА АРХИВ ЗА $10 (CODE #01):</label>
+                        <label>&gt;&gt; ССЫЛКА НА АРХИВ ЗА $5 (CODE #01):</label>
                         <div style="display:flex;gap:8px;">
                             <input type="text" id="adminLink30" class="form-input" placeholder="https://google.com...">
                             <button class="btn" onclick="saveSecretLink('code_30', 'adminLink30')">SAVE</button>
                         </div>
                     </div>
                     <div class="form-group" style="margin-bottom: 6px;">
-                        <label>&gt;&gt; ССЫЛКА НА АРХИВ ЗА $20 (CODE #02):</label>
+                        <label>&gt;&gt; ССЫЛКА НА АРХИВ ЗА $10 (CODE #02):</label>
                         <div style="display:flex;gap:8px;">
                             <input type="text" id="adminLink50" class="form-input" placeholder="https://google.com...">
                             <button class="btn" onclick="saveSecretLink('code_50', 'adminLink50')">SAVE</button>
@@ -675,19 +675,19 @@
         const TG_HOST = "https://" + "t.me/";
         document.getElementById("footerTg").href = TG_HOST + TELEGRAM_USERNAME;
 
-        // Обновлённые цены: $10 (990 ₽) и $20 (1 990 ₽)
+        // Цены снижены: $5 (490 ₽) и $10 (990 ₽)
         const PRODUCTS = {
             code_30: {
                 id: "code_30",
                 title: "STANDARD_SCRIPT // v1.0",
-                priceUsd: 10,
-                priceRub: 990
+                priceUsd: 5,
+                priceRub: 490
             },
             code_50: {
                 id: "code_50",
                 title: "PRO_CORE_SCRIPT // v2.0",
-                priceUsd: 20,
-                priceRub: 1990
+                priceUsd: 10,
+                priceRub: 990
             }
         };
 
@@ -1042,16 +1042,16 @@
                             <div>
                                 <strong style="color:var(--text-bright)">${u.email}</strong><br>
                                 <span style="font-size:0.8rem;">
-                                    CODE #01 ($10): ${u.code_30 ? '<span class="term-ok">ОТКРЫТ</span>' : 'закрыт'} | 
-                                    CODE #02 ($20): ${u.code_50 ? '<span class="term-ok">ОТКРЫТ</span>' : 'закрыт'}
+                                    CODE #01 ($5): ${u.code_30 ? '<span class="term-ok">ОТКРЫТ</span>' : 'закрыт'} | 
+                                    CODE #02 ($10): ${u.code_50 ? '<span class="term-ok">ОТКРЫТ</span>' : 'закрыт'}
                                 </span>
                             </div>
                             <div style="display:flex;gap:8px;flex-wrap:wrap;">
                                 <button class="btn btn-outline" onclick="toggleUserAccess('${userDoc.id}', 'code_30', ${!u.code_30})">
-                                    ${u.code_30 ? 'Закрыть #01' : 'Выдать #01 ($10)'}
+                                    ${u.code_30 ? 'Закрыть #01' : 'Выдать #01 ($5)'}
                                 </button>
                                 <button class="btn btn-outline" onclick="toggleUserAccess('${userDoc.id}', 'code_50', ${!u.code_50})">
-                                    ${u.code_50 ? 'Закрыть #02' : 'Выдать #02 ($20)'}
+                                    ${u.code_50 ? 'Закрыть #02' : 'Выдать #02 ($10)'}
                                 </button>
                             </div>
                         </div>
