@@ -6,15 +6,9 @@
     <title>CORE_VAULT // Магазин скриптов и личный кабинет</title>
     <style>
         :root {
-            --bg-color: #120404;
-            --bg-panel: #1b0606;
-            --border-color: #5c1919;
-            --border-bright: #ff3b30;
-            --text-main: #ff6b5b;
-            --text-bright: #ff9e94;
-            --text-muted: #a6443d;
-            --green-ok: #39ff14;
-            --amber: #ffaa00;
+            --bg-color: #120404; --bg-panel: #1b0606; --border-color: #5c1919;
+            --border-bright: #ff3b30; --text-main: #ff6b5b; --text-bright: #ff9e94;
+            --text-muted: #a6443d; --green-ok: #39ff14; --amber: #ffaa00;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Courier New", Courier, monospace; user-select: none; }
         input, textarea { user-select: text; }
@@ -111,7 +105,7 @@
             <div class="currency-switch">
                 <button class="currency-btn active" onclick="setCurrency('USD', this)">$ USD</button>
                 <button class="currency-btn" onclick="setCurrency('RUB', this)">₽ RUB</button>
-                <button class="currency-btn dsc-btn" onclick="setCurrency('DSC', this)">◈ DSC</button>
+                <button class="currency-btn dsc-btn" onclick="setCurrency('DSC', this)">◈ DSC (-20%)</button>
             </div>
             <button class="nav-btn active" id="btnNavStore" onclick="switchView('store')">[STORE]</button>
             <button class="nav-btn" id="btnNavAuth" onclick="switchView('auth')">[LOGIN / REGISTER]</button>
@@ -125,13 +119,13 @@
             <div class="terminal-box">
                 <div class="term-line"><span class="term-prompt">&gt;&gt;connected to core_vault.pub_store</span></div>
                 <div class="term-line">1. Создайте аккаунт через <span class="term-ok">[LOGIN / REGISTER]</span></div>
-                <div class="term-line">2. Покупайте скрипты мгновенно за внутренние монеты <span class="term-warn">◈ DSC</span> или оплачивайте через <span class="term-ok">USDT (TON) / СБП</span></div>
+                <div class="term-line">2. Покупать скрипты за <span class="term-warn">◈ DSC на 20% ДЕШЕВЛЕ</span>! Купить сами монеты DSC можно <span class="term-ok">только за доллары ($ USDT / TON)</span>.</div>
             </div>
 
             <div class="coin-market-box">
                 <div class="coin-header">
                     <div>
-                        <div class="coin-title">&gt;&gt; DSC / USD // INTERNAL SHOP TOKEN</div>
+                        <div class="coin-title">&gt;&gt; DSC / USD // ВЫГОДА -20% ПРИ ОПЛАТЕ В DSC (ПОПОЛНЕНИЕ ТОЛЬКО ЗА $)</div>
                         <div style="margin-top: 6px; display: flex; align-items: center; flex-wrap: wrap;">
                             <span class="coin-price-display" id="dscLivePrice">1 DSC = $1.00 (98 ₽)</span>
                             <span class="coin-delta" id="dscPriceDelta">+4.20%</span>
@@ -147,8 +141,8 @@
                 <div class="coin-stats-bar">
                     <span>LOW: <strong style="color:var(--text-bright)" id="dscLowVal">$0.92</strong></span>
                     <span>HIGH: <strong style="color:var(--green-ok)" id="dscHighVal">$1.08</strong></span>
-                    <span>NETWORK: <strong style="color:var(--amber)">CORE_VAULT_INTERNAL</strong></span>
-                    <span style="color:var(--green-ok)">● LIVE FEED</span>
+                    <span>BUY DSC: <strong style="color:var(--amber)">USD ($ USDT / TON) ONLY</strong></span>
+                    <span style="color:var(--green-ok)">● -20% DISCOUNT ACTIVE</span>
                 </div>
             </div>
 
@@ -166,19 +160,19 @@
             <div class="grid" id="catalog">
                 <div class="card">
                     <div>
-                        <div class="card-header"><span class="term-ok">[CODE #01]</span><span class="term-warn">BASIC</span></div>
+                        <div class="card-header"><span class="term-ok">[CODE #01]</span><span class="term-warn">BASIC // -20% В DSC</span></div>
                         <h3>&gt;&gt; STANDARD_SCRIPT // v1.0</h3>
-                        <p>Базовый рабочий скрипт в ZIP-архиве с инструкцией по запуску. Открывается в личном кабинете.</p>
+                        <p>Базовый рабочий скрипт в ZIP-архиве с инструкцией по запуску. При оплате в DSC действует скидка 20%.</p>
                         <ul class="card-list">
                             <li>Чистый исходный код</li>
                             <li>Подробная инструкция</li>
-                            <li>Мгновенная выдача за DSC</li>
+                            <li>Выгодная покупка за DSC (-20%)</li>
                         </ul>
                     </div>
                     <div class="card-footer">
                         <div class="price" id="price_code_30">$5</div>
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                            <button class="btn btn-amber" onclick="buyWithDscBalance('code_30')">◈ ЗА DSC</button>
+                            <button class="btn btn-amber" onclick="buyWithDscBalance('code_30')">◈ ЗА DSC (-20%)</button>
                             <button class="btn" onclick="buyProduct('code_30')">BUY</button>
                         </div>
                     </div>
@@ -186,19 +180,19 @@
 
                 <div class="card featured">
                     <div>
-                        <div class="card-header"><span class="term-ok">[CODE #02]</span><span class="term-warn">FULL ACCESS</span></div>
+                        <div class="card-header"><span class="term-ok">[CODE #02]</span><span class="term-warn">FULL // -20% В DSC</span></div>
                         <h3>&gt;&gt; PRO_CORE_SCRIPT // v2.0</h3>
-                        <p>Расширенная версия кода со всеми модулями и поддержкой. Открывается в личном кабинете.</p>
+                        <p>Расширенная версия кода со всеми модулями и поддержкой. При оплате в DSC действует скидка 20%.</p>
                         <ul class="card-list">
                             <li>Максимальный функционал</li>
                             <li>Полный исходный код без привязок</li>
-                            <li>Приоритетная поддержка</li>
+                            <li>Выгодная покупка за DSC (-20%)</li>
                         </ul>
                     </div>
                     <div class="card-footer">
                         <div class="price" id="price_code_50">$10</div>
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                            <button class="btn btn-amber" onclick="buyWithDscBalance('code_50')">◈ ЗА DSC</button>
+                            <button class="btn btn-amber" onclick="buyWithDscBalance('code_50')">◈ ЗА DSC (-20%)</button>
                             <button class="btn" onclick="buyProduct('code_50')">BUY</button>
                         </div>
                     </div>
@@ -230,18 +224,21 @@
         <section id="viewCabinet" class="section-hidden">
             <div class="terminal-box">
                 <div class="term-line"><span class="term-prompt">&gt;&gt;USER_SESSION:</span> <span class="term-ok" id="cabinetUserEmail">loading...</span></div>
-                <div class="term-line" id="cabinetSubtitle">Здесь находятся ваши купленные архивы и внутренний кошелёк DSC.</div>
+                <div class="term-line" id="cabinetSubtitle">Покупка скриптов за DSC дешевле на 20%. Пополнение баланса DSC доступно только за доллары ($ USDT / TON).</div>
             </div>
 
             <div class="wallet-panel">
                 <div>
-                    <div style="font-size: 0.85rem; color: var(--text-bright);">&gt;&gt; INTERNAL_WALLET // БАЛАНС МОНЕТ МАГАЗИНА</div>
+                    <div style="font-size: 0.85rem; color: var(--text-bright);">&gt;&gt; INTERNAL_WALLET // ПОПОЛНЕНИЕ ТОЛЬКО ЗА $ (USDT / TON)</div>
                     <div style="font-size: 1.5rem; font-weight: bold; color: var(--amber); margin-top: 4px;">
                         ◈ <span id="cabinetDscBalance">0.00</span> DSC
                         <span style="font-size: 0.9rem; color: var(--text-muted);" id="cabinetDscUsdValue">(≈ $0.00)</span>
                     </div>
                 </div>
-                <button class="btn btn-amber" onclick="topUpDscTelegram()">+ ПОПОЛНИТЬ DSC В TELEGRAM</button>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <input type="number" min="1" step="1" id="buyDscUsdInput" class="form-input" style="width:110px; padding:8px;" value="5" oninput="updateDscCalcPreview()" placeholder="Сумма $">
+                    <button class="btn btn-amber" id="btnBuyDscUsd" onclick="topUpDscTelegram()">+ КУПИТЬ 5.00 DSC ЗА $5</button>
+                </div>
             </div>
 
             <div id="userCodesList"></div>
@@ -298,7 +295,7 @@
             <button style="background:none;border:none;color:var(--text-bright);cursor:pointer;" onclick="toggleChat()">[X]</button>
         </div>
         <div class="chat-messages" id="chatMessages">
-            <div class="msg msg-sys">&gt;&gt; Напишите ваш Email для оплаты или задайте вопрос разработчику.</div>
+            <div class="msg msg-sys">&gt;&gt; Напишите ваш Email для покупки DSC за $ или задайте вопрос разработчику.</div>
         </div>
         <form class="chat-form" onsubmit="sendChatMessage(event)">
             <input type="text" id="chatContact" class="form-input" style="padding:7px;font-size:0.85rem;" placeholder="Ваш Email или @Telegram" required>
@@ -310,7 +307,6 @@
     </div>
 
     <footer>SYS_ADMIN CONTACT: <a href="#" target="_blank" id="footerTg">@the_boys1</a> // CORE_VAULT SYSTEM</footer>
-
     <script>
         (function() {
             document.addEventListener('contextmenu', e => e.preventDefault());
@@ -338,6 +334,7 @@
         document.getElementById("footerTg").href = TG_HOST + TELEGRAM_USERNAME;
 
         const USD_TO_RUB = 98;
+        const DSC_DISCOUNT_MULT = 0.80;
         let dscBaseUsd = 1.00;
         let dscLiveUsd = 1.00;
         let chartTimeframe = '1H';
@@ -387,6 +384,7 @@
             document.getElementById('dscLowVal').textContent = `$${Math.min(...dscHistory).toFixed(2)}`;
             document.getElementById('dscHighVal').textContent = `$${Math.max(...dscHistory).toFixed(2)}`;
             updateWalletUI();
+            updateDscCalcPreview();
             drawDscChart();
             if (currentCurrency === 'DSC') updatePricesUI();
         }
@@ -396,6 +394,15 @@
             document.getElementById('headerDscBalance').textContent = bal.toFixed(2);
             document.getElementById('cabinetDscBalance').textContent = bal.toFixed(2);
             document.getElementById('cabinetDscUsdValue').textContent = `(≈ $${(bal * dscLiveUsd).toFixed(2)})`;
+        }
+
+        function updateDscCalcPreview() {
+            const input = document.getElementById('buyDscUsdInput');
+            const btn = document.getElementById('btnBuyDscUsd');
+            if (!input || !btn) return;
+            const usd = Math.max(1, Number(input.value) || 1);
+            const dscOut = (usd / dscLiveUsd).toFixed(2);
+            btn.textContent = `+ КУПИТЬ ${dscOut} DSC ЗА $${usd}`;
         }
 
         function drawDscChart() {
@@ -470,16 +477,17 @@
         function getDiscountedValue(basePrice) {
             return activePromo ? Math.max(1, Math.round(basePrice * (1 - activePromo.discount / 100))) : basePrice;
         }
-        function getDscAmount(usdAmount) {
+        function getRawDscAmount(usdAmount) {
             return Math.max(0.1, Number((usdAmount / dscLiveUsd).toFixed(2)));
+        }
+        function getDiscountedDscAmount(usdAmount) {
+            return Math.max(0.1, Number(((usdAmount * DSC_DISCOUNT_MULT) / dscLiveUsd).toFixed(2)));
         }
         function formatPriceHtml(prod) {
             if (currentCurrency === 'DSC') {
-                const baseDsc = getDscAmount(prod.priceUsd);
-                const finalDsc = getDscAmount(getDiscountedValue(prod.priceUsd));
-                return activePromo
-                    ? `<span class="old-price">${baseDsc} DSC</span><span style="color:var(--amber)">${finalDsc} DSC</span>`
-                    : `<span style="color:var(--amber)">${baseDsc} DSC</span>`;
+                const regularDsc = getRawDscAmount(prod.priceUsd);
+                const cheapDsc = getDiscountedDscAmount(getDiscountedValue(prod.priceUsd));
+                return `<span class="old-price">${regularDsc} DSC</span><span style="color:var(--amber)">${cheapDsc} DSC</span>`;
             }
             const base = currentCurrency === 'USD' ? prod.priceUsd : prod.priceRub;
             const finalVal = getDiscountedValue(base);
@@ -533,7 +541,7 @@
 
         async function buyWithDscBalance(prodId) {
             if (!currentUser) {
-                alert("Сначала войдите или зарегистрируйтесь, чтобы использовать кошелёк DSC.");
+                alert("Сначала войдите или зарегистрируйтесь, чтобы покупать со скидкой -20% за DSC.");
                 switchView('auth');
                 return;
             }
@@ -543,13 +551,14 @@
                 switchView('cabinet');
                 return;
             }
-            const costDsc = getDscAmount(getDiscountedValue(prod.priceUsd));
+            const costDsc = getDiscountedDscAmount(getDiscountedValue(prod.priceUsd));
             const currentBal = Number(userAccessData.dscBalance || 0);
             if (currentBal < costDsc) {
-                alert(`Недостаточно монет DSC!\nСтоимость: ${costDsc} DSC\nВаш баланс: ${currentBal.toFixed(2)} DSC\n\nПополните баланс DSC через Telegram.`);
+                alert(`Недостаточно монет DSC!\nЦена со скидкой -20%: ${costDsc} DSC\nВаш баланс: ${currentBal.toFixed(2)} DSC\n\nКупить монеты DSC можно только за доллары ($ USDT / TON) в личном кабинете.`);
+                switchView('cabinet');
                 return;
             }
-            if (!confirm(`Списать ${costDsc} DSC с вашего баланса и мгновенно открыть доступ к ${prod.title}?`)) return;
+            if (!confirm(`Списать ${costDsc} DSC (выгода -20%) и мгновенно открыть доступ к ${prod.title}?`)) return;
             try {
                 const newBal = Number((currentBal - costDsc).toFixed(2));
                 await db.collection('users').doc(currentUser.uid).update({ dscBalance: newBal, [prodId]: true });
@@ -562,7 +571,10 @@
 
         function topUpDscTelegram() {
             const emailStr = currentUser ? currentUser.email : "не указан";
-            const msg = `Привет! Хочу пополнить баланс DSC на CORE_VAULT.\nМой Email: ${emailStr}\nКурс: 1 DSC = $${dscLiveUsd.toFixed(2)} (${Math.round(dscLiveUsd * USD_TO_RUB)} ₽)\n\nСБП: ${PAYMENT_PHONE_SBP}\nUSDT / TON: ${PAYMENT_TON_WALLET}`;
+            const usdInput = document.getElementById('buyDscUsdInput');
+            const usdAmount = Math.max(1, Number(usdInput ? usdInput.value : 5) || 5);
+            const dscAmount = (usdAmount / dscLiveUsd).toFixed(2);
+            const msg = `Привет! Покупаю ${dscAmount} DSC за $${usdAmount} (оплата только в $ USDT / TON).\nМой Email: ${emailStr}\nКурс: 1 DSC = $${dscLiveUsd.toFixed(2)}\n\nПеревожу $${usdAmount} USDT / TON на кошелёк:\n${PAYMENT_TON_WALLET}`;
             window.open(`${TG_HOST}${TELEGRAM_USERNAME}?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
@@ -572,8 +584,9 @@
             const promoLine = activePromo ? `\nПромокод: ${activePromo.code} (-${activePromo.discount}%)` : "";
             let msg = "";
             if (currentCurrency === 'DSC') {
-                const finalDsc = getDscAmount(getDiscountedValue(prod.priceUsd));
-                msg = `Привет! Покупаю ${prod.title} за ${finalDsc} DSC (1 DSC = $${dscLiveUsd.toFixed(2)}).${promoLine}\nМой Email: ${userEmailText}\n\nКошелёк USDT / TON:\n${PAYMENT_TON_WALLET}`;
+                const cheapDsc = getDiscountedDscAmount(getDiscountedValue(prod.priceUsd));
+                const usdToBuyDsc = Number((cheapDsc * dscLiveUsd).toFixed(2));
+                msg = `Привет! Хочу купить ${cheapDsc} DSC за $${usdToBuyDsc} (только за доллар) и забрать ${prod.title} со скидкой -20%.${promoLine}\nМой Email: ${userEmailText}\n\nПеревожу $${usdToBuyDsc} USDT / TON на кошелёк:\n${PAYMENT_TON_WALLET}`;
             } else if (currentCurrency === 'USD') {
                 const finalUsd = getDiscountedValue(prod.priceUsd);
                 msg = `Привет! Покупаю ${prod.title} ($${finalUsd}).${promoLine}\nМой Email: ${userEmailText}\n\nПеревожу ${finalUsd} USDT / TON:\n${PAYMENT_TON_WALLET}`;
@@ -618,7 +631,7 @@
         }
 
         async function initFirebase() {
-            const sdkBase = "https://www.gstatic.com/firebasejs/10.12.2/";
+            const sdkBase = "https://" + "www." + "gstatic.com" + "/firebasejs/" + "10.12.2/";
             const projId = "sixseven-783d2";
             try {
                 await loadScript(sdkBase + "firebase-app-compat.js");
@@ -662,7 +675,7 @@
                         document.getElementById('cabinetUserEmail').textContent = isAdmin ? `${user.email} [ADMIN // FREE ACCESS]` : user.email;
                         document.getElementById('cabinetSubtitle').textContent = isAdmin
                             ? "Вы вошли как администратор — оба архива доступны для вас бесплатно."
-                            : "Здесь находятся ваши купленные архивы и внутренний кошелёк DSC.";
+                            : "Покупка скриптов за DSC дешевле на 20%. Пополнение баланса DSC доступно только за доллары ($ USDT / TON).";
                         document.getElementById('chatContact').value = user.email;
 
                         db.collection('users').doc(user.uid).onSnapshot((doc) => {
@@ -776,7 +789,7 @@
             for (const key of ['code_30', 'code_50']) {
                 const prod = PRODUCTS[key];
                 const hasAccess = userAccessData[prod.id] === true || isAdmin;
-                const costDsc = getDscAmount(getDiscountedValue(prod.priceUsd));
+                const cheapDsc = getDiscountedDscAmount(getDiscountedValue(prod.priceUsd));
                 if (hasAccess) {
                     let downloadUrl = "";
                     try {
@@ -792,11 +805,11 @@
                     </div>`;
                 } else {
                     html += `<div class="code-item">
-                        <div class="code-header"><span style="color:var(--text-bright)">&gt;&gt; [LOCKED] ${prod.title}</span><span class="term-warn">${formatPriceHtml(prod)} (${costDsc} DSC)</span></div>
+                        <div class="code-header"><span style="color:var(--text-bright)">&gt;&gt; [LOCKED] ${prod.title}</span><span class="term-warn">${formatPriceHtml(prod)} (${cheapDsc} DSC со скидкой -20%)</span></div>
                         <div class="locked-banner">
-                            <p style="margin-bottom:12px;">Доступ закрыт. Оплатите мгновенно с баланса DSC или получите реквизиты в Telegram для <b>${currentUser.email}</b>.</p>
+                            <p style="margin-bottom:12px;">Оплатите со скидкой -20% с баланса DSC (пополнение DSC только за $) или купите напрямую для <b>${currentUser.email}</b>.</p>
                             <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-                                <button class="btn btn-amber" onclick="buyWithDscBalance('${prod.id}')">◈ КУПИТЬ ЗА ${costDsc} DSC</button>
+                                <button class="btn btn-amber" onclick="buyWithDscBalance('${prod.id}')">◈ КУПИТЬ ЗА ${cheapDsc} DSC (-20%)</button>
                                 <button class="btn" onclick="buyProduct('${prod.id}')">КУПИТЬ В TELEGRAM</button>
                             </div>
                         </div>
