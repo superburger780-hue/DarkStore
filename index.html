@@ -16,487 +16,102 @@
             --green-ok: #39ff14;
             --amber: #ffaa00;
         }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: "Courier New", Courier, "Lucida Console", monospace;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            line-height: 1.5;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            overflow-x: hidden;
-        }
-
-        body::before {
-            content: " ";
-            display: block;
-            position: fixed;
-            inset: 0;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.45) 50%);
-            background-size: 100% 4px;
-            z-index: 999;
-            pointer-events: none;
-        }
-
-        body::after {
-            content: "";
-            position: fixed;
-            inset: 0;
-            background: radial-gradient(circle at center, transparent 55%, rgba(0, 0, 0, 0.65) 100%);
-            pointer-events: none;
-            z-index: 998;
-        }
-
-        header {
-            border-bottom: 1px solid var(--border-color);
-            padding: 16px 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            background: rgba(24, 5, 5, 0.96);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .logo {
-            font-size: 1.25rem;
-            font-weight: bold;
-            color: var(--text-bright);
-            text-shadow: 0 0 8px rgba(255, 59, 48, 0.6);
-            cursor: pointer;
-        }
-
-        .logo span {
-            color: var(--green-ok);
-            text-shadow: 0 0 8px rgba(57, 255, 20, 0.6);
-        }
-
-        .header-controls {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .currency-switch {
-            display: flex;
-            border: 1px solid var(--border-bright);
-            background: #0d0202;
-        }
-
-        .currency-btn {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            padding: 6px 12px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 0.9rem;
-        }
-
-        .currency-btn.active {
-            background: var(--border-bright);
-            color: #0d0202;
-        }
-
-        .nav-btn {
-            background: #0d0202;
-            border: 1px solid var(--green-ok);
-            color: var(--green-ok);
-            padding: 6px 12px;
-            font-weight: bold;
-            font-size: 0.85rem;
-            cursor: pointer;
-            transition: 0.15s;
-        }
-
-        .nav-btn:hover, .nav-btn.active {
-            background: var(--green-ok);
-            color: #050f02;
-        }
-
-        .nav-btn.danger {
-            border-color: var(--border-bright);
-            color: var(--text-bright);
-        }
-
-        .nav-btn.danger:hover {
-            background: var(--border-bright);
-            color: #0d0202;
-        }
-
-        .container {
-            max-width: 960px;
-            width: 100%;
-            margin: 30px auto;
-            padding: 0 20px 80px;
-            flex-grow: 1;
-        }
-
-        .terminal-box {
-            background: var(--bg-panel);
-            border: 1px solid var(--border-color);
-            padding: 20px;
-            margin-bottom: 24px;
-            box-shadow: 0 0 20px rgba(255, 30, 30, 0.08);
-        }
-
-        .term-line {
-            margin-bottom: 6px;
-            font-size: 0.95rem;
-            word-break: break-word;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Courier New", Courier, monospace; user-select: none; }
+        input, textarea { user-select: text; }
+        body { background-color: var(--bg-color); color: var(--text-main); line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column; position: relative; overflow-x: hidden; }
+        body::before { content: " "; display: block; position: fixed; inset: 0; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.45) 50%); background-size: 100% 4px; z-index: 999; pointer-events: none; }
+        body::after { content: ""; position: fixed; inset: 0; background: radial-gradient(circle at center, transparent 55%, rgba(0, 0, 0, 0.65) 100%); pointer-events: none; z-index: 998; }
+        header { border-bottom: 1px solid var(--border-color); padding: 16px 5%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: rgba(24, 5, 5, 0.96); position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 1.25rem; font-weight: bold; color: var(--text-bright); text-shadow: 0 0 8px rgba(255, 59, 48, 0.6); cursor: pointer; }
+        .logo span { color: var(--green-ok); text-shadow: 0 0 8px rgba(57, 255, 20, 0.6); }
+        .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .wallet-badge { background: #1c1103; border: 1px solid var(--amber); color: var(--amber); padding: 6px 11px; font-size: 0.85rem; font-weight: bold; cursor: pointer; }
+        .currency-switch { display: flex; border: 1px solid var(--border-bright); background: #0d0202; }
+        .currency-btn { background: none; border: none; color: var(--text-muted); padding: 6px 12px; cursor: pointer; font-weight: bold; font-size: 0.9rem; }
+        .currency-btn.active { background: var(--border-bright); color: #0d0202; }
+        .currency-btn.dsc-btn.active { background: var(--amber); color: #0d0202; }
+        .nav-btn { background: #0d0202; border: 1px solid var(--green-ok); color: var(--green-ok); padding: 6px 12px; font-weight: bold; font-size: 0.85rem; cursor: pointer; transition: 0.15s; }
+        .nav-btn:hover, .nav-btn.active { background: var(--green-ok); color: #050f02; }
+        .nav-btn.danger { border-color: var(--border-bright); color: var(--text-bright); }
+        .nav-btn.danger:hover { background: var(--border-bright); color: #0d0202; }
+        .container { max-width: 960px; width: 100%; margin: 30px auto; padding: 0 20px 80px; flex-grow: 1; }
+        .terminal-box { background: var(--bg-panel); border: 1px solid var(--border-color); padding: 20px; margin-bottom: 24px; box-shadow: 0 0 20px rgba(255, 30, 30, 0.08); }
+        .term-line { margin-bottom: 6px; font-size: 0.95rem; word-break: break-word; }
         .term-prompt { color: var(--text-bright); font-weight: bold; }
         .term-ok { color: var(--green-ok); font-weight: bold; text-shadow: 0 0 6px rgba(57, 255, 20, 0.5); }
-        .term-warn { color: var(--amber); }
-
-        .promo-bar {
-            background: var(--bg-panel);
-            border: 1px dashed var(--green-ok);
-            padding: 14px 18px;
-            margin-bottom: 26px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .promo-controls {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 26px;
-        }
-
-        .card {
-            background: var(--bg-panel);
-            border: 1px solid var(--border-color);
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .card.featured {
-            border-color: var(--border-bright);
-            box-shadow: 0 0 18px rgba(255, 59, 48, 0.12);
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            border-bottom: 1px dashed var(--border-color);
-            padding-bottom: 10px;
-            margin-bottom: 14px;
-            font-size: 0.85rem;
-        }
-
-        .card h3 {
-            color: var(--text-bright);
-            font-size: 1.2rem;
-            margin-bottom: 10px;
-        }
-
-        .card p {
-            font-size: 0.9rem;
-            margin-bottom: 16px;
-        }
-
-        .card-list {
-            list-style: none;
-            margin-bottom: 22px;
-            font-size: 0.88rem;
-            flex-grow: 1;
-        }
-
-        .card-list li {
-            margin-bottom: 6px;
-            padding-left: 16px;
-            position: relative;
-            color: var(--text-bright);
-        }
-
-        .card-list li::before {
-            content: "+";
-            color: var(--green-ok);
-            position: absolute;
-            left: 0;
-        }
-
-        .card-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-top: 14px;
-            border-top: 1px solid var(--border-color);
-        }
-
-        .price {
-            font-size: 1.4rem;
-            font-weight: bold;
-            color: var(--text-bright);
-        }
-
-        .old-price {
-            text-decoration: line-through;
-            color: var(--text-muted);
-            font-size: 1rem;
-            margin-right: 8px;
-        }
-
-        .btn {
-            padding: 9px 16px;
-            font-weight: bold;
-            font-size: 0.85rem;
-            cursor: pointer;
-            text-decoration: none;
-            border: 1px solid var(--border-bright);
-            background: var(--border-bright);
-            color: #0d0202;
-            text-transform: uppercase;
-            transition: 0.15s;
-            display: inline-block;
-        }
-
-        .btn:hover {
-            background: var(--green-ok);
-            border-color: var(--green-ok);
-            color: #050f02;
-        }
-
-        .btn-outline {
-            background: transparent;
-            color: var(--green-ok);
-            border-color: var(--green-ok);
-        }
-
-        .btn-outline:hover {
-            background: var(--green-ok);
-            color: #050f02;
-        }
-
+        .term-warn { color: var(--amber); font-weight: bold; }
+        .coin-market-box { background: #140404; border: 1px solid var(--amber); padding: 18px; margin-bottom: 24px; box-shadow: 0 0 18px rgba(255, 170, 0, 0.12); }
+        .coin-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px dashed var(--border-color); }
+        .coin-title { font-size: 1.1rem; font-weight: bold; color: var(--amber); text-shadow: 0 0 8px rgba(255, 170, 0, 0.4); }
+        .coin-price-display { font-size: 1.35rem; font-weight: bold; color: var(--text-bright); }
+        .coin-delta { font-size: 0.85rem; padding: 2px 6px; border: 1px solid var(--green-ok); color: var(--green-ok); margin-left: 8px; }
+        .coin-delta.down { border-color: var(--border-bright); color: var(--border-bright); }
+        .tf-controls { display: flex; gap: 6px; }
+        .tf-btn { background: #0d0202; border: 1px solid var(--border-color); color: var(--text-muted); padding: 4px 10px; font-size: 0.8rem; font-weight: bold; cursor: pointer; }
+        .tf-btn.active { border-color: var(--amber); color: var(--amber); background: rgba(255, 170, 0, 0.1); }
+        .chart-canvas-wrap { position: relative; width: 100%; height: 210px; background: #0a0101; border: 1px solid var(--border-color); }
+        #dscChartCanvas { width: 100%; height: 100%; display: block; }
+        .coin-stats-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); }
+        .promo-bar { background: var(--bg-panel); border: 1px dashed var(--green-ok); padding: 14px 18px; margin-bottom: 26px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+        .promo-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 26px; }
+        .card { background: var(--bg-panel); border: 1px solid var(--border-color); padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+        .card.featured { border-color: var(--border-bright); box-shadow: 0 0 18px rgba(255, 59, 48, 0.12); }
+        .card-header { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 10px; margin-bottom: 14px; font-size: 0.85rem; }
+        .card h3 { color: var(--text-bright); font-size: 1.2rem; margin-bottom: 10px; }
+        .card p { font-size: 0.9rem; margin-bottom: 16px; }
+        .card-list { list-style: none; margin-bottom: 22px; font-size: 0.88rem; flex-grow: 1; }
+        .card-list li { margin-bottom: 6px; padding-left: 16px; position: relative; color: var(--text-bright); }
+        .card-list li::before { content: "+"; color: var(--green-ok); position: absolute; left: 0; }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 14px; border-top: 1px solid var(--border-color); }
+        .price { font-size: 1.35rem; font-weight: bold; color: var(--text-bright); }
+        .old-price { text-decoration: line-through; color: var(--text-muted); font-size: 0.95rem; margin-right: 8px; }
+        .btn { padding: 9px 14px; font-weight: bold; font-size: 0.82rem; cursor: pointer; text-decoration: none; border: 1px solid var(--border-bright); background: var(--border-bright); color: #0d0202; text-transform: uppercase; transition: 0.15s; display: inline-block; }
+        .btn:hover { background: var(--green-ok); border-color: var(--green-ok); color: #050f02; }
+        .btn-amber { background: var(--amber); border-color: var(--amber); color: #0d0202; }
+        .btn-amber:hover { background: var(--green-ok); border-color: var(--green-ok); color: #050f02; }
+        .btn-outline { background: transparent; color: var(--green-ok); border-color: var(--green-ok); }
+        .btn-outline:hover { background: var(--green-ok); color: #050f02; }
         .section-hidden { display: none !important; }
-
-        .auth-box {
-            max-width: 440px;
-            margin: 20px auto;
-            background: var(--bg-panel);
-            border: 1px solid var(--border-bright);
-            padding: 26px;
-        }
-
-        .auth-tabs {
-            display: flex;
-            margin-bottom: 20px;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .auth-tab {
-            flex: 1;
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            padding: 10px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .auth-tab.active {
-            color: var(--green-ok);
-            border-bottom: 2px solid var(--green-ok);
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 6px;
-            font-size: 0.85rem;
-            color: var(--text-bright);
-        }
-
-        .form-input {
-            width: 100%;
-            background: #0b0202;
-            border: 1px solid var(--border-color);
-            color: var(--text-bright);
-            padding: 10px;
-            font-size: 0.95rem;
-            outline: none;
-        }
-
-        .form-input:focus {
-            border-color: var(--green-ok);
-        }
-
-        .code-item {
-            background: #0e0202;
-            border: 1px solid var(--border-color);
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-
-        .code-item.unlocked {
-            border-color: var(--green-ok);
-        }
-
-        .code-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 12px;
-        }
-
-        .locked-banner {
-            padding: 18px;
-            border: 1px dashed var(--border-bright);
-            background: rgba(255, 59, 48, 0.06);
-            text-align: center;
-        }
-
-        .unlocked-banner {
-            padding: 20px;
-            border: 1px dashed var(--green-ok);
-            background: rgba(57, 255, 20, 0.05);
-            text-align: center;
-        }
-
-        .admin-user-row {
-            border: 1px solid var(--border-color);
-            padding: 14px;
-            margin-bottom: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            background: #120303;
-        }
-
-        .promo-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: #0d0202;
-            border: 1px solid var(--green-ok);
-            color: var(--green-ok);
-            padding: 5px 10px;
-            margin: 4px 6px 4px 0;
-            font-size: 0.85rem;
-        }
-
-        .promo-del {
-            background: none;
-            border: none;
-            color: var(--border-bright);
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .chat-toggle-btn {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: var(--bg-panel);
-            border: 1px solid var(--green-ok);
-            color: var(--green-ok);
-            padding: 11px 16px;
-            font-weight: bold;
-            cursor: pointer;
-            z-index: 950;
-            box-shadow: 0 0 12px rgba(57, 255, 20, 0.25);
-        }
-
-        .chat-window {
-            display: none;
-            position: fixed;
-            bottom: 72px;
-            right: 20px;
-            width: 340px;
-            max-width: calc(100vw - 40px);
-            background: var(--bg-panel);
-            border: 1px solid var(--border-bright);
-            z-index: 950;
-            flex-direction: column;
-        }
-
+        .auth-box { max-width: 440px; margin: 20px auto; background: var(--bg-panel); border: 1px solid var(--border-bright); padding: 26px; }
+        .auth-tabs { display: flex; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); }
+        .auth-tab { flex: 1; background: none; border: none; color: var(--text-muted); padding: 10px; font-weight: bold; cursor: pointer; }
+        .auth-tab.active { color: var(--green-ok); border-bottom: 2px solid var(--green-ok); }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 6px; font-size: 0.85rem; color: var(--text-bright); }
+        .form-input { width: 100%; background: #0b0202; border: 1px solid var(--border-color); color: var(--text-bright); padding: 10px; font-size: 0.95rem; outline: none; }
+        .form-input:focus { border-color: var(--green-ok); }
+        .wallet-panel { background: #170d02; border: 1px solid var(--amber); padding: 18px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+        .code-item { background: #0e0202; border: 1px solid var(--border-color); padding: 20px; margin-bottom: 20px; }
+        .code-item.unlocked { border-color: var(--green-ok); }
+        .code-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+        .locked-banner { padding: 18px; border: 1px dashed var(--border-bright); background: rgba(255, 59, 48, 0.06); text-align: center; }
+        .unlocked-banner { padding: 20px; border: 1px dashed var(--green-ok); background: rgba(57, 255, 20, 0.05); text-align: center; }
+        .admin-user-row { border: 1px solid var(--border-color); padding: 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: #120303; }
+        .promo-badge { display: inline-flex; align-items: center; gap: 8px; background: #0d0202; border: 1px solid var(--green-ok); color: var(--green-ok); padding: 5px 10px; margin: 4px 6px 4px 0; font-size: 0.85rem; }
+        .promo-del { background: none; border: none; color: var(--border-bright); font-weight: bold; cursor: pointer; }
+        .chat-toggle-btn { position: fixed; bottom: 20px; right: 20px; background: var(--bg-panel); border: 1px solid var(--green-ok); color: var(--green-ok); padding: 11px 16px; font-weight: bold; cursor: pointer; z-index: 950; box-shadow: 0 0 12px rgba(57, 255, 20, 0.25); }
+        .chat-window { display: none; position: fixed; bottom: 72px; right: 20px; width: 340px; max-width: calc(100vw - 40px); background: var(--bg-panel); border: 1px solid var(--border-bright); z-index: 950; flex-direction: column; }
         .chat-window.open { display: flex; }
-
-        .chat-header {
-            background: #260808;
-            border-bottom: 1px solid var(--border-bright);
-            padding: 10px 14px;
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.85rem;
-            font-weight: bold;
-            color: var(--text-bright);
-        }
-
-        .chat-messages {
-            height: 200px;
-            overflow-y: auto;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            font-size: 0.85rem;
-        }
-
+        .chat-header { background: #260808; border-bottom: 1px solid var(--border-bright); padding: 10px 14px; display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: bold; color: var(--text-bright); }
+        .chat-messages { height: 200px; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 0.85rem; }
         .msg { padding: 8px; border: 1px solid var(--border-color); word-break: break-word; }
         .msg-sys { border-left: 2px solid var(--green-ok); color: var(--text-bright); }
         .msg-user { border-right: 2px solid var(--border-bright); color: var(--amber); align-self: flex-end; }
-
-        .chat-form {
-            border-top: 1px solid var(--border-color);
-            padding: 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        footer {
-            text-align: center;
-            padding: 20px;
-            border-top: 1px solid var(--border-color);
-            color: var(--text-muted);
-            font-size: 0.85rem;
-        }
-
+        .chat-form { border-top: 1px solid var(--border-color); padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+        footer { text-align: center; padding: 20px; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.85rem; }
         footer a { color: var(--green-ok); text-decoration: none; }
     </style>
 </head>
-<body>
-
+<body oncontextmenu="return false;">
     <header>
         <div class="logo" onclick="switchView('store')">&gt;&gt;CORE_<span>VAULT</span>.pub</div>
         <div class="header-controls">
+            <div class="wallet-badge section-hidden" id="headerWalletBadge" onclick="switchView('cabinet')">◈ <span id="headerDscBalance">0.00</span> DSC</div>
             <div class="currency-switch">
                 <button class="currency-btn active" onclick="setCurrency('USD', this)">$ USD</button>
                 <button class="currency-btn" onclick="setCurrency('RUB', this)">₽ RUB</button>
+                <button class="currency-btn dsc-btn" onclick="setCurrency('DSC', this)">◈ DSC</button>
             </div>
             <button class="nav-btn active" id="btnNavStore" onclick="switchView('store')">[STORE]</button>
             <button class="nav-btn" id="btnNavAuth" onclick="switchView('auth')">[LOGIN / REGISTER]</button>
@@ -506,15 +121,37 @@
     </header>
 
     <main class="container">
-        <!-- 1. ВИТРИНА -->
         <section id="viewStore">
             <div class="terminal-box">
                 <div class="term-line"><span class="term-prompt">&gt;&gt;connected to core_vault.pub_store</span></div>
                 <div class="term-line">1. Создайте аккаунт через <span class="term-ok">[LOGIN / REGISTER]</span></div>
-                <div class="term-line">2. Нажмите <span class="term-ok">[BUY]</span> — откроется Telegram с реквизитами для оплаты (СБП / USDT TON) и активации <span class="term-ok">[CABINET]</span></div>
+                <div class="term-line">2. Покупайте скрипты мгновенно за внутренние монеты <span class="term-warn">◈ DSC</span> или оплачивайте через <span class="term-ok">USDT (TON) / СБП</span></div>
             </div>
 
-            <!-- Блок ввода промокода -->
+            <div class="coin-market-box">
+                <div class="coin-header">
+                    <div>
+                        <div class="coin-title">&gt;&gt; DSC / USD // INTERNAL SHOP TOKEN</div>
+                        <div style="margin-top: 6px; display: flex; align-items: center; flex-wrap: wrap;">
+                            <span class="coin-price-display" id="dscLivePrice">1 DSC = $1.00 (98 ₽)</span>
+                            <span class="coin-delta" id="dscPriceDelta">+4.20%</span>
+                        </div>
+                    </div>
+                    <div class="tf-controls">
+                        <button class="tf-btn active" onclick="setChartTimeframe('1H', this)">1H</button>
+                        <button class="tf-btn" onclick="setChartTimeframe('24H', this)">24H</button>
+                        <button class="tf-btn" onclick="setChartTimeframe('7D', this)">7D</button>
+                    </div>
+                </div>
+                <div class="chart-canvas-wrap"><canvas id="dscChartCanvas"></canvas></div>
+                <div class="coin-stats-bar">
+                    <span>LOW: <strong style="color:var(--text-bright)" id="dscLowVal">$0.92</strong></span>
+                    <span>HIGH: <strong style="color:var(--green-ok)" id="dscHighVal">$1.08</strong></span>
+                    <span>NETWORK: <strong style="color:var(--amber)">CORE_VAULT_INTERNAL</strong></span>
+                    <span style="color:var(--green-ok)">● LIVE FEED</span>
+                </div>
+            </div>
+
             <div class="promo-bar">
                 <div>
                     <span class="term-ok">&gt;&gt; PROMO_CODE:</span>
@@ -527,34 +164,29 @@
             </div>
 
             <div class="grid" id="catalog">
-                <!-- Карточка 1 ($5) -->
                 <div class="card">
                     <div>
-                        <div class="card-header">
-                            <span class="term-ok">[CODE #01]</span>
-                            <span class="term-warn">BASIC</span>
-                        </div>
+                        <div class="card-header"><span class="term-ok">[CODE #01]</span><span class="term-warn">BASIC</span></div>
                         <h3>&gt;&gt; STANDARD_SCRIPT // v1.0</h3>
                         <p>Базовый рабочий скрипт в ZIP-архиве с инструкцией по запуску. Открывается в личном кабинете.</p>
                         <ul class="card-list">
                             <li>Чистый исходный код</li>
                             <li>Подробная инструкция</li>
-                            <li>Доступ к архиву в личном кабинете</li>
+                            <li>Мгновенная выдача за DSC</li>
                         </ul>
                     </div>
                     <div class="card-footer">
                         <div class="price" id="price_code_30">$5</div>
-                        <button class="btn" onclick="buyProduct('code_30')">BUY // КУПИТЬ</button>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button class="btn btn-amber" onclick="buyWithDscBalance('code_30')">◈ ЗА DSC</button>
+                            <button class="btn" onclick="buyProduct('code_30')">BUY</button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Карточка 2 ($10) -->
                 <div class="card featured">
                     <div>
-                        <div class="card-header">
-                            <span class="term-ok">[CODE #02]</span>
-                            <span class="term-warn">FULL ACCESS</span>
-                        </div>
+                        <div class="card-header"><span class="term-ok">[CODE #02]</span><span class="term-warn">FULL ACCESS</span></div>
                         <h3>&gt;&gt; PRO_CORE_SCRIPT // v2.0</h3>
                         <p>Расширенная версия кода со всеми модулями и поддержкой. Открывается в личном кабинете.</p>
                         <ul class="card-list">
@@ -565,20 +197,21 @@
                     </div>
                     <div class="card-footer">
                         <div class="price" id="price_code_50">$10</div>
-                        <button class="btn" onclick="buyProduct('code_50')">BUY // КУПИТЬ</button>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button class="btn btn-amber" onclick="buyWithDscBalance('code_50')">◈ ЗА DSC</button>
+                            <button class="btn" onclick="buyProduct('code_50')">BUY</button>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 2. ВХОД И РЕГИСТРАЦИЯ -->
         <section id="viewAuth" class="section-hidden">
             <div class="auth-box">
                 <div class="auth-tabs">
                     <button class="auth-tab" id="tabLogin" onclick="setAuthMode('login')">[ ВХОД ]</button>
                     <button class="auth-tab active" id="tabRegister" onclick="setAuthMode('register')">[ РЕГИСТРАЦИЯ ]</button>
                 </div>
-
                 <form onsubmit="handleAuthSubmit(event)">
                     <div class="form-group">
                         <label>&gt;&gt; EMAIL ПОЛЬЗОВАТЕЛЯ:</label>
@@ -594,20 +227,36 @@
             </div>
         </section>
 
-        <!-- 3. ЛИЧНЫЙ КАБИНЕТ И АДМИНКА -->
         <section id="viewCabinet" class="section-hidden">
             <div class="terminal-box">
                 <div class="term-line"><span class="term-prompt">&gt;&gt;USER_SESSION:</span> <span class="term-ok" id="cabinetUserEmail">loading...</span></div>
-                <div class="term-line" id="cabinetSubtitle">Здесь находятся ваши купленные архивы.</div>
+                <div class="term-line" id="cabinetSubtitle">Здесь находятся ваши купленные архивы и внутренний кошелёк DSC.</div>
+            </div>
+
+            <div class="wallet-panel">
+                <div>
+                    <div style="font-size: 0.85rem; color: var(--text-bright);">&gt;&gt; INTERNAL_WALLET // БАЛАНС МОНЕТ МАГАЗИНА</div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: var(--amber); margin-top: 4px;">
+                        ◈ <span id="cabinetDscBalance">0.00</span> DSC
+                        <span style="font-size: 0.9rem; color: var(--text-muted);" id="cabinetDscUsdValue">(≈ $0.00)</span>
+                    </div>
+                </div>
+                <button class="btn btn-amber" onclick="topUpDscTelegram()">+ ПОПОЛНИТЬ DSC В TELEGRAM</button>
             </div>
 
             <div id="userCodesList"></div>
 
-            <!-- Панель администратора -->
             <div id="adminPanel" class="terminal-box section-hidden" style="border-color: var(--amber); margin-top: 30px;">
                 <div class="term-line"><span class="term-warn">&gt;&gt; ADMIN_ROOT_PANEL // УПРАВЛЕНИЕ МАГАЗИНОМ</span></div>
-                
-                <!-- Ссылки на архивы -->
+                <div style="border: 1px solid var(--amber); padding: 14px; margin: 14px 0 18px; background: #180c03;">
+                    <div class="term-line" style="margin-bottom: 8px;"><span class="term-warn">&gt;&gt; DSC_COIN // УСТАНОВИТЬ КУРС МОНЕТЫ (1 DSC в USD)</span></div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <input type="number" step="0.01" min="0.05" id="adminDscRateInput" class="form-input" style="max-width: 180px;" placeholder="Например: 1.00">
+                        <button class="btn btn-amber" onclick="updateDscRateAdmin()">ОБНОВИТЬ КУРС DSC</button>
+                        <span id="adminDscStatus" style="font-size: 0.85rem;"></span>
+                    </div>
+                </div>
+
                 <div style="border: 1px solid var(--border-color); padding: 14px; margin: 14px 0 18px; background: #120303;">
                     <div class="form-group">
                         <label>&gt;&gt; ССЫЛКА НА АРХИВ ЗА $5 (CODE #01):</label>
@@ -626,7 +275,6 @@
                     <div id="adminLinkStatus" style="font-size: 0.85rem; margin-top: 8px;"></div>
                 </div>
 
-                <!-- Создание промокодов -->
                 <div style="border: 1px solid var(--green-ok); padding: 14px; margin-bottom: 22px; background: #0d160b;">
                     <div class="term-line" style="margin-bottom: 10px;"><span class="term-ok">&gt;&gt; PROMO_CODES // СОЗДАТЬ ПРОМОКОД НА СКИДКУ</span></div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 10px;">
@@ -637,7 +285,7 @@
                     <div id="adminPromosList" style="font-size: 0.85rem;">Загрузка промокодов...</div>
                 </div>
 
-                <p style="font-size: 0.85rem; margin-bottom: 15px;">Нажмите кнопку напротив Email покупателя, чтобы открыть ему скачивание архива:</p>
+                <p style="font-size: 0.85rem; margin-bottom: 15px;">Управление покупателями (выдача доступа к архивам и начисление монет DSC):</p>
                 <div id="adminUsersList">Загрузка списка пользователей...</div>
             </div>
         </section>
@@ -661,53 +309,180 @@
         </form>
     </div>
 
-    <footer>
-        SYS_ADMIN CONTACT: <a href="#" target="_blank" id="footerTg">@the_boys1</a> // CORE_VAULT SYSTEM
-    </footer>
+    <footer>SYS_ADMIN CONTACT: <a href="#" target="_blank" id="footerTg">@the_boys1</a> // CORE_VAULT SYSTEM</footer>
 
     <script>
+        (function() {
+            document.addEventListener('contextmenu', e => e.preventDefault());
+            document.addEventListener('keydown', function(e) {
+                const key = (e.key || '').toUpperCase();
+                if (e.key === 'F12' || e.keyCode === 123 ||
+                    (e.ctrlKey && e.shiftKey && ['I', 'J', 'C', 'K'].includes(key)) ||
+                    (e.ctrlKey && ['U', 'S'].includes(key)) ||
+                    (e.metaKey && e.altKey && ['I', 'J', 'C'].includes(key))) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return false;
+                }
+            }, true);
+            setInterval(() => {
+                if (window.outerWidth - window.innerWidth > 160 || window.outerHeight - window.innerHeight > 160) console.clear();
+            }, 800);
+        })();
+
         const ADMIN_EMAIL = "superburger780@gmail.com";
         const TELEGRAM_USERNAME = "the_boys1";
-
         const PAYMENT_PHONE_SBP = "+79104301010 (Альфа-Банк)";
         const PAYMENT_TON_WALLET = "UQBTUWXffvk6id-6cQAvCxNXQiYC4QfRwoVHjt2ylt-57iYe";
-
         const TG_HOST = "https://" + "t.me/";
         document.getElementById("footerTg").href = TG_HOST + TELEGRAM_USERNAME;
 
-        // Цены снижены: $5 (490 ₽) и $10 (990 ₽)
+        const USD_TO_RUB = 98;
+        let dscBaseUsd = 1.00;
+        let dscLiveUsd = 1.00;
+        let chartTimeframe = '1H';
+        let dscHistory = [0.91, 0.94, 0.92, 0.96, 0.95, 0.99, 0.97, 1.02, 0.98, 1.01, 1.03, 1.00];
+
         const PRODUCTS = {
-            code_30: {
-                id: "code_30",
-                title: "STANDARD_SCRIPT // v1.0",
-                priceUsd: 5,
-                priceRub: 490
-            },
-            code_50: {
-                id: "code_50",
-                title: "PRO_CORE_SCRIPT // v2.0",
-                priceUsd: 10,
-                priceRub: 990
-            }
+            code_30: { id: "code_30", title: "STANDARD_SCRIPT // v1.0", priceUsd: 5, priceRub: 490 },
+            code_50: { id: "code_50", title: "PRO_CORE_SCRIPT // v2.0", priceUsd: 10, priceRub: 990 }
         };
 
         let currentCurrency = 'USD';
         let authMode = 'register';
         let currentUser = null;
-        let userAccessData = { code_30: false, code_50: false };
+        let userAccessData = { code_30: false, code_50: false, dscBalance: 0 };
         let activePromo = null;
         let auth = null;
         let db = null;
 
-        function getDiscountedValue(basePrice) {
-            if (!activePromo) return basePrice;
-            return Math.max(1, Math.round(basePrice * (1 - activePromo.discount / 100)));
+        function setChartTimeframe(tf, btn) {
+            chartTimeframe = tf;
+            document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const spread = tf === '1H' ? 0.05 : (tf === '24H' ? 0.14 : 0.28);
+            const points = [];
+            for (let i = 0; i < 14; i++) {
+                const wave = Math.sin(i * 0.8) * spread * 0.6 + (Math.random() - 0.45) * spread * 0.5;
+                points.push(Math.max(0.05, Number((dscBaseUsd + wave).toFixed(3))));
+            }
+            points.push(dscLiveUsd);
+            dscHistory = points;
+            drawDscChart();
         }
 
+        function updateDscMarketUI() {
+            const rubPrice = Math.round(dscLiveUsd * USD_TO_RUB);
+            document.getElementById('dscLivePrice').textContent = `1 DSC = $${dscLiveUsd.toFixed(2)} (${rubPrice} ₽)`;
+            const firstVal = dscHistory[0] || dscBaseUsd;
+            const deltaPct = (((dscLiveUsd - firstVal) / firstVal) * 100).toFixed(2);
+            const deltaEl = document.getElementById('dscPriceDelta');
+            if (Number(deltaPct) >= 0) {
+                deltaEl.textContent = `+${deltaPct}%`;
+                deltaEl.classList.remove('down');
+            } else {
+                deltaEl.textContent = `${deltaPct}%`;
+                deltaEl.classList.add('down');
+            }
+            document.getElementById('dscLowVal').textContent = `$${Math.min(...dscHistory).toFixed(2)}`;
+            document.getElementById('dscHighVal').textContent = `$${Math.max(...dscHistory).toFixed(2)}`;
+            updateWalletUI();
+            drawDscChart();
+            if (currentCurrency === 'DSC') updatePricesUI();
+        }
+
+        function updateWalletUI() {
+            const bal = Number(userAccessData.dscBalance || 0);
+            document.getElementById('headerDscBalance').textContent = bal.toFixed(2);
+            document.getElementById('cabinetDscBalance').textContent = bal.toFixed(2);
+            document.getElementById('cabinetDscUsdValue').textContent = `(≈ $${(bal * dscLiveUsd).toFixed(2)})`;
+        }
+
+        function drawDscChart() {
+            const canvas = document.getElementById('dscChartCanvas');
+            if (!canvas) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width === 0) return;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width, h = rect.height, padLeft = 14, padRight = 54, padTop = 18, padBottom = 20;
+            const plotW = w - padLeft - padRight, plotH = h - padTop - padBottom;
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.strokeStyle = 'rgba(92, 25, 25, 0.45)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = padTop + (plotH / 4) * i;
+                ctx.beginPath(); ctx.moveTo(padLeft, y); ctx.lineTo(w - padRight, y); ctx.stroke();
+            }
+
+            const minVal = Math.min(...dscHistory) * 0.985;
+            const maxVal = Math.max(...dscHistory) * 1.015;
+            const range = (maxVal - minVal) || 0.01;
+            const coords = dscHistory.map((val, idx) => ({
+                x: padLeft + (plotW / Math.max(1, dscHistory.length - 1)) * idx,
+                y: padTop + plotH - ((val - minVal) / range) * plotH
+            }));
+
+            ctx.fillStyle = '#a6443d';
+            ctx.font = '11px Courier New';
+            ctx.fillText(`$${maxVal.toFixed(2)}`, w - padRight + 6, padTop + 8);
+            ctx.fillText(`$${((maxVal + minVal) / 2).toFixed(2)}`, w - padRight + 6, padTop + plotH / 2 + 4);
+            ctx.fillText(`$${minVal.toFixed(2)}`, w - padRight + 6, padTop + plotH);
+
+            const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
+            grad.addColorStop(0, 'rgba(255, 170, 0, 0.32)');
+            grad.addColorStop(1, 'rgba(255, 170, 0, 0.0)');
+            ctx.beginPath();
+            ctx.moveTo(coords[0].x, padTop + plotH);
+            coords.forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.lineTo(coords[coords.length - 1].x, padTop + plotH);
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.strokeStyle = '#ffaa00';
+            ctx.lineWidth = 2.2;
+            ctx.shadowColor = 'rgba(255, 170, 0, 0.7)';
+            ctx.shadowBlur = 8;
+            coords.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            const last = coords[coords.length - 1];
+            ctx.beginPath(); ctx.arc(last.x, last.y, 4.5, 0, Math.PI * 2); ctx.fillStyle = '#39ff14'; ctx.fill();
+        }
+
+        setInterval(() => {
+            const jitter = (Math.random() - 0.49) * (dscBaseUsd * 0.018);
+            dscLiveUsd = Math.max(0.05, Number((dscBaseUsd + jitter).toFixed(3)));
+            dscHistory.push(dscLiveUsd);
+            if (dscHistory.length > 22) dscHistory.shift();
+            updateDscMarketUI();
+        }, 3500);
+        window.addEventListener('resize', drawDscChart);
+
+        function getDiscountedValue(basePrice) {
+            return activePromo ? Math.max(1, Math.round(basePrice * (1 - activePromo.discount / 100))) : basePrice;
+        }
+        function getDscAmount(usdAmount) {
+            return Math.max(0.1, Number((usdAmount / dscLiveUsd).toFixed(2)));
+        }
         function formatPriceHtml(prod) {
+            if (currentCurrency === 'DSC') {
+                const baseDsc = getDscAmount(prod.priceUsd);
+                const finalDsc = getDscAmount(getDiscountedValue(prod.priceUsd));
+                return activePromo
+                    ? `<span class="old-price">${baseDsc} DSC</span><span style="color:var(--amber)">${finalDsc} DSC</span>`
+                    : `<span style="color:var(--amber)">${baseDsc} DSC</span>`;
+            }
             const base = currentCurrency === 'USD' ? prod.priceUsd : prod.priceRub;
             const finalVal = getDiscountedValue(base);
-
             if (activePromo) {
                 const oldStr = currentCurrency === 'USD' ? `$${base}` : `${base.toLocaleString('ru-RU')} ₽`;
                 const newStr = currentCurrency === 'USD' ? `$${finalVal}` : `${finalVal.toLocaleString('ru-RU')} ₽`;
@@ -730,28 +505,21 @@
         }
 
         async function applyPromoCode() {
-            const input = document.getElementById('promoInput');
             const statusEl = document.getElementById('promoStatusText');
-            const code = input.value.trim().toUpperCase();
-
+            const code = document.getElementById('promoInput').value.trim().toUpperCase();
             if (!code) {
                 activePromo = null;
                 statusEl.innerHTML = 'Есть промокод на скидку?';
                 updatePricesUI();
                 return;
             }
-
-            if (!db) {
-                statusEl.innerHTML = '<span class="term-warn">База ещё загружается, попробуйте через секунду.</span>';
-                return;
-            }
-
+            if (!db) { statusEl.innerHTML = '<span class="term-warn">База ещё загружается...</span>'; return; }
             statusEl.innerHTML = '<span class="term-warn">Проверка промокода...</span>';
             try {
                 const snap = await db.collection('promos').doc(code).get();
                 if (snap.exists && snap.data().discount) {
                     const disc = Number(snap.data().discount);
-                    activePromo = { code: code, discount: disc };
+                    activePromo = { code, discount: disc };
                     statusEl.innerHTML = `<span class="term-ok">Промокод ${code} активирован! Скидка -${disc}%</span>`;
                 } else {
                     activePromo = null;
@@ -759,38 +527,70 @@
                 }
                 updatePricesUI();
             } catch (err) {
-                statusEl.innerHTML = `<span style="color:var(--border-bright)">Ошибка проверки: ${err.message}</span>`;
+                statusEl.innerHTML = `<span style="color:var(--border-bright)">Ошибка: ${err.message}</span>`;
             }
+        }
+
+        async function buyWithDscBalance(prodId) {
+            if (!currentUser) {
+                alert("Сначала войдите или зарегистрируйтесь, чтобы использовать кошелёк DSC.");
+                switchView('auth');
+                return;
+            }
+            const prod = PRODUCTS[prodId];
+            if (userAccessData[prodId] === true) {
+                alert("Этот скрипт уже открыт в вашем личном кабинете!");
+                switchView('cabinet');
+                return;
+            }
+            const costDsc = getDscAmount(getDiscountedValue(prod.priceUsd));
+            const currentBal = Number(userAccessData.dscBalance || 0);
+            if (currentBal < costDsc) {
+                alert(`Недостаточно монет DSC!\nСтоимость: ${costDsc} DSC\nВаш баланс: ${currentBal.toFixed(2)} DSC\n\nПополните баланс DSC через Telegram.`);
+                return;
+            }
+            if (!confirm(`Списать ${costDsc} DSC с вашего баланса и мгновенно открыть доступ к ${prod.title}?`)) return;
+            try {
+                const newBal = Number((currentBal - costDsc).toFixed(2));
+                await db.collection('users').doc(currentUser.uid).update({ dscBalance: newBal, [prodId]: true });
+                alert(`Успешно! Списано ${costDsc} DSC. Архив разблокирован в личном кабинете.`);
+                switchView('cabinet');
+            } catch (err) {
+                alert("Ошибка при покупке за DSC: " + err.message);
+            }
+        }
+
+        function topUpDscTelegram() {
+            const emailStr = currentUser ? currentUser.email : "не указан";
+            const msg = `Привет! Хочу пополнить баланс DSC на CORE_VAULT.\nМой Email: ${emailStr}\nКурс: 1 DSC = $${dscLiveUsd.toFixed(2)} (${Math.round(dscLiveUsd * USD_TO_RUB)} ₽)\n\nСБП: ${PAYMENT_PHONE_SBP}\nUSDT / TON: ${PAYMENT_TON_WALLET}`;
+            window.open(`${TG_HOST}${TELEGRAM_USERNAME}?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
         function buyProduct(prodId) {
             const prod = PRODUCTS[prodId];
             const userEmailText = currentUser ? currentUser.email : "ещё не зарегистрирован";
-            const promoLine = activePromo ? `\nПрименён промокод: ${activePromo.code} (-${activePromo.discount}%)` : "";
+            const promoLine = activePromo ? `\nПромокод: ${activePromo.code} (-${activePromo.discount}%)` : "";
             let msg = "";
-
-            if (currentCurrency === 'USD') {
+            if (currentCurrency === 'DSC') {
+                const finalDsc = getDscAmount(getDiscountedValue(prod.priceUsd));
+                msg = `Привет! Покупаю ${prod.title} за ${finalDsc} DSC (1 DSC = $${dscLiveUsd.toFixed(2)}).${promoLine}\nМой Email: ${userEmailText}\n\nКошелёк USDT / TON:\n${PAYMENT_TON_WALLET}`;
+            } else if (currentCurrency === 'USD') {
                 const finalUsd = getDiscountedValue(prod.priceUsd);
-                msg = `Привет! Покупаю ${prod.title} ($${finalUsd}).${promoLine}\nМой Email на сайте: ${userEmailText}\n\nПеревожу ${finalUsd} USDT / TON (сеть TON) на кошелёк:\n${PAYMENT_TON_WALLET}`;
+                msg = `Привет! Покупаю ${prod.title} ($${finalUsd}).${promoLine}\nМой Email: ${userEmailText}\n\nПеревожу ${finalUsd} USDT / TON:\n${PAYMENT_TON_WALLET}`;
             } else {
                 const finalRub = getDiscountedValue(prod.priceRub);
-                msg = `Привет! Покупаю ${prod.title} (${finalRub} ₽).${promoLine}\nМой Email на сайте: ${userEmailText}\n\nПеревожу ${finalRub} ₽ по СБП на номер:\n${PAYMENT_PHONE_SBP}`;
+                msg = `Привет! Покупаю ${prod.title} (${finalRub} ₽).${promoLine}\nМой Email: ${userEmailText}\n\nПеревожу ${finalRub} ₽ по СБП:\n${PAYMENT_PHONE_SBP}`;
             }
-
             window.open(`${TG_HOST}${TELEGRAM_USERNAME}?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
         function switchView(view) {
-            ['viewStore', 'viewAuth', 'viewCabinet'].forEach(id => {
-                document.getElementById(id).classList.add('section-hidden');
-            });
-            ['btnNavStore', 'btnNavAuth', 'btnNavCabinet'].forEach(id => {
-                document.getElementById(id).classList.remove('active');
-            });
-
+            ['viewStore', 'viewAuth', 'viewCabinet'].forEach(id => document.getElementById(id).classList.add('section-hidden'));
+            ['btnNavStore', 'btnNavAuth', 'btnNavCabinet'].forEach(id => document.getElementById(id).classList.remove('active'));
             if (view === 'store') {
                 document.getElementById('viewStore').classList.remove('section-hidden');
                 document.getElementById('btnNavStore').classList.add('active');
+                setTimeout(drawDscChart, 30);
             } else if (view === 'auth') {
                 document.getElementById('viewAuth').classList.remove('section-hidden');
                 document.getElementById('btnNavAuth').classList.add('active');
@@ -812,15 +612,14 @@
         function loadScript(src) {
             return new Promise((resolve, reject) => {
                 const s = document.createElement('script');
-                s.src = src;
-                s.onload = resolve;
-                s.onerror = reject;
+                s.src = src; s.onload = resolve; s.onerror = reject;
                 document.head.appendChild(s);
             });
         }
 
         async function initFirebase() {
-            const sdkBase = "https://" + "www." + "gstatic.com" + "/firebasejs/" + "10.12.2/";
+            const sdkBase = "https://www.gstatic.com/firebasejs/10.12.2/";
+            const projId = "sixseven-783d2";
             try {
                 await loadScript(sdkBase + "firebase-app-compat.js");
                 await loadScript(sdkBase + "firebase-auth-compat.js");
@@ -828,19 +627,29 @@
 
                 const firebaseConfig = {
                     apiKey: "AIzaSyCDPUU6D1zNv-S6yBrGLiy7F-3eFaoDZlg",
-                    authDomain: "sixseven-783d2" + ".firebaseapp.com",
-                    databaseURL: "https://sixseven-783d2-default-rtdb.europe-west1" + ".firebasedatabase.app",
-                    projectId: "sixseven-783d2",
-                    storageBucket: "sixseven-783d2" + ".firebasestorage.app",
+                    authDomain: projId + ".firebaseapp.com",
+                    databaseURL: "https://" + projId + "-default-rtdb.europe-west1.firebasedatabase.app",
+                    projectId: projId,
+                    storageBucket: projId + ".firebasestorage.app",
                     messagingSenderId: "221458157552",
                     appId: "1:221458157552:web:2f3f65ff0c449e2bc65735"
                 };
 
-                if (!firebase.apps.length) {
-                    firebase.initializeApp(firebaseConfig);
-                }
+                if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
                 auth = firebase.auth();
                 db = firebase.firestore();
+
+                db.collection('settings').doc('dsc_coin').onSnapshot((doc) => {
+                    if (doc.exists && doc.data().rateUsd) {
+                        dscBaseUsd = Number(doc.data().rateUsd);
+                        dscLiveUsd = dscBaseUsd;
+                        if (Array.isArray(doc.data().history) && doc.data().history.length > 1) dscHistory = doc.data().history.slice(-22);
+                        else dscHistory.push(dscLiveUsd);
+                        const adminInput = document.getElementById('adminDscRateInput');
+                        if (adminInput && !adminInput.value) adminInput.value = dscBaseUsd;
+                        updateDscMarketUI();
+                    }
+                });
 
                 auth.onAuthStateChanged((user) => {
                     currentUser = user;
@@ -849,15 +658,17 @@
                         document.getElementById('btnNavAuth').classList.add('section-hidden');
                         document.getElementById('btnNavCabinet').classList.remove('section-hidden');
                         document.getElementById('btnLogout').classList.remove('section-hidden');
+                        document.getElementById('headerWalletBadge').classList.remove('section-hidden');
                         document.getElementById('cabinetUserEmail').textContent = isAdmin ? `${user.email} [ADMIN // FREE ACCESS]` : user.email;
                         document.getElementById('cabinetSubtitle').textContent = isAdmin
                             ? "Вы вошли как администратор — оба архива доступны для вас бесплатно."
-                            : "Здесь находятся ваши купленные архивы. После перевода доступ открывается в течение пары минут.";
+                            : "Здесь находятся ваши купленные архивы и внутренний кошелёк DSC.";
                         document.getElementById('chatContact').value = user.email;
 
                         db.collection('users').doc(user.uid).onSnapshot((doc) => {
                             if (doc.exists) {
                                 userAccessData = doc.data();
+                                updateWalletUI();
                                 renderCabinet();
                             }
                         });
@@ -873,35 +684,43 @@
                         document.getElementById('btnNavAuth').classList.remove('section-hidden');
                         document.getElementById('btnNavCabinet').classList.add('section-hidden');
                         document.getElementById('btnLogout').classList.add('section-hidden');
+                        document.getElementById('headerWalletBadge').classList.add('section-hidden');
                     }
                 });
-            } catch (err) {
-                console.error("Firebase load error:", err);
-            }
+            } catch (err) { console.error(err); }
         }
 
         initFirebase();
+        updateDscMarketUI();
+
+        async function updateDscRateAdmin() {
+            const val = Number(document.getElementById('adminDscRateInput').value);
+            const status = document.getElementById('adminDscStatus');
+            if (!val || val <= 0) { status.innerHTML = '<span style="color:var(--border-bright)">Введите число > 0</span>'; return; }
+            status.innerHTML = '<span class="term-warn">Обновление...</span>';
+            try {
+                await db.collection('settings').doc('dsc_coin').set({
+                    rateUsd: val,
+                    history: [...dscHistory.slice(-18), val],
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                status.innerHTML = `<span class="term-ok">&gt;&gt; Курс 1 DSC = $${val.toFixed(2)} сохранён!</span>`;
+            } catch (err) { status.innerHTML = `<span style="color:var(--border-bright)">Ошибка: ${err.message}</span>`; }
+        }
 
         async function handleAuthSubmit(e) {
             e.preventDefault();
             const statusEl = document.getElementById('authStatus');
-            if (!auth) {
-                statusEl.innerHTML = '<span style="color:var(--border-bright)">Сервер авторизации ещё загружается, подождите 2 секунды и нажмите снова.</span>';
-                return;
-            }
-
+            if (!auth) { statusEl.innerHTML = '<span style="color:var(--border-bright)">Подождите 2 сек...</span>'; return; }
             const email = document.getElementById('authEmail').value.trim();
             const pass = document.getElementById('authPassword').value;
             const isAdmin = email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
             statusEl.innerHTML = '<span class="term-warn">Подключение к базе...</span>';
-
             try {
                 if (authMode === 'register') {
                     const cred = await auth.createUserWithEmailAndPassword(email, pass);
                     await db.collection('users').doc(cred.user.uid).set({
-                        email: email,
-                        code_30: isAdmin,
-                        code_50: isAdmin,
+                        email, code_30: isAdmin, code_50: isAdmin, dscBalance: isAdmin ? 999 : 0,
                         createdAt: firebase.firestore.FieldValue.serverTimestamp()
                     });
                 } else {
@@ -909,64 +728,41 @@
                 }
                 statusEl.textContent = '';
                 switchView('cabinet');
-            } catch (err) {
-                statusEl.innerHTML = `<span style="color:var(--border-bright)">Ошибка: ${err.message}</span>`;
-            }
+            } catch (err) { statusEl.innerHTML = `<span style="color:var(--border-bright)">Ошибка: ${err.message}</span>`; }
         }
 
-        function logoutUser() {
-            if (auth) auth.signOut();
-            switchView('store');
-        }
+        function logoutUser() { if (auth) auth.signOut(); switchView('store'); }
 
         async function saveSecretLink(docId, inputId) {
             const url = document.getElementById(inputId).value.trim();
             const status = document.getElementById('adminLinkStatus');
             if (!url) return;
-            status.innerHTML = '<span class="term-warn">Сохранение ссылки в базу...</span>';
+            status.innerHTML = '<span class="term-warn">Сохранение...</span>';
             try {
                 await db.collection('secrets').doc(docId).set({ code: url });
-                status.innerHTML = `<span class="term-ok">&gt;&gt; Ссылка для ${docId} успешно сохранена!</span>`;
+                status.innerHTML = `<span class="term-ok">&gt;&gt; Ссылка для ${docId} сохранена!</span>`;
                 renderCabinet();
-            } catch (err) {
-                status.innerHTML = `<span style="color:var(--border-bright)">Ошибка сохранения: ${err.message}</span>`;
-            }
+            } catch (err) { status.innerHTML = `<span style="color:var(--border-bright)">Ошибка: ${err.message}</span>`; }
         }
 
         async function createPromoCode() {
-            const nameInput = document.getElementById('newPromoName');
-            const discInput = document.getElementById('newPromoDiscount');
-            const code = nameInput.value.trim().toUpperCase();
-            const discount = Number(discInput.value);
-
-            if (!code || discount < 1 || discount > 99) {
-                alert("Введите название промокода и скидку от 1 до 99%");
-                return;
-            }
-            try {
-                await db.collection('promos').doc(code).set({ discount: discount });
-                nameInput.value = '';
-                discInput.value = '';
-            } catch (err) {
-                alert("Ошибка создания промокода: " + err.message);
-            }
+            const code = document.getElementById('newPromoName').value.trim().toUpperCase();
+            const discount = Number(document.getElementById('newPromoDiscount').value);
+            if (!code || discount < 1 || discount > 99) { alert("Введите промокод и скидку 1-99%"); return; }
+            await db.collection('promos').doc(code).set({ discount });
+            document.getElementById('newPromoName').value = '';
+            document.getElementById('newPromoDiscount').value = '';
         }
 
-        async function deletePromoCode(code) {
-            await db.collection('promos').doc(code).delete();
-        }
+        async function deletePromoCode(code) { await db.collection('promos').doc(code).delete(); }
 
         function loadAdminPromos() {
             db.collection('promos').onSnapshot((snapshot) => {
                 const box = document.getElementById('adminPromosList');
-                if (snapshot.empty) {
-                    box.innerHTML = '<span style="color:var(--text-muted)">Активных промокодов пока нет.</span>';
-                    return;
-                }
+                if (snapshot.empty) { box.innerHTML = '<span style="color:var(--text-muted)">Активных промокодов нет.</span>'; return; }
                 let html = '';
                 snapshot.forEach(doc => {
-                    const d = doc.data();
-                    html += `<span class="promo-badge">${doc.id} (-${d.discount}%) <button class="promo-del" onclick="deletePromoCode('${doc.id}')">[X]</button></span>`;
+                    html += `<span class="promo-badge">${doc.id} (-${doc.data().discount}%) <button class="promo-del" onclick="deletePromoCode('${doc.id}')">[X]</button></span>`;
                 });
                 box.innerHTML = html;
             });
@@ -975,53 +771,36 @@
         async function renderCabinet() {
             const container = document.getElementById('userCodesList');
             if (!currentUser) return;
-
             const isAdmin = currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
             let html = '';
-
             for (const key of ['code_30', 'code_50']) {
                 const prod = PRODUCTS[key];
                 const hasAccess = userAccessData[prod.id] === true || isAdmin;
-
+                const costDsc = getDscAmount(getDiscountedValue(prod.priceUsd));
                 if (hasAccess) {
                     let downloadUrl = "";
                     try {
                         const secretDoc = await db.collection('secrets').doc(prod.id).get();
-                        if (secretDoc.exists && secretDoc.data().code) {
-                            downloadUrl = secretDoc.data().code.trim();
-                        }
-                    } catch (e) {
-                        downloadUrl = "";
-                    }
-
-                    html += `
-                        <div class="code-item unlocked">
-                            <div class="code-header">
-                                <span class="term-ok">&gt;&gt; [UNLOCKED] ${prod.title}</span>
-                                <span class="term-ok">${isAdmin ? 'БЕСПЛАТНЫЙ ДОСТУП АДМИНА' : 'ДОСТУП РАЗРЕШЁН'}</span>
-                            </div>
-                            <div class="unlocked-banner">
-                                <p style="margin-bottom: 14px; color: var(--text-bright);">Ваш архив со скриптом готов к загрузке:</p>
-                                ${downloadUrl 
-                                    ? `<a href="${downloadUrl}" target="_blank" class="btn" style="padding: 12px 24px; font-size: 0.95rem;">&gt;&gt; СКАЧАТЬ АРХИВ С КОДОМ (.ZIP)</a>`
-                                    : `<span class="term-warn">Вставьте ссылку на архив в админ-панели ниже и нажмите SAVE.</span>`
-                                }
-                            </div>
+                        if (secretDoc.exists && secretDoc.data().code) downloadUrl = secretDoc.data().code.trim();
+                    } catch (e) {}
+                    html += `<div class="code-item unlocked">
+                        <div class="code-header"><span class="term-ok">&gt;&gt; [UNLOCKED] ${prod.title}</span><span class="term-ok">${isAdmin ? 'БЕСПЛАТНЫЙ ДОСТУП АДМИНА' : 'ДОСТУП РАЗРЕШЁН'}</span></div>
+                        <div class="unlocked-banner">
+                            <p style="margin-bottom: 14px; color: var(--text-bright);">Ваш архив со скриптом готов к загрузке:</p>
+                            ${downloadUrl ? `<a href="${downloadUrl}" target="_blank" class="btn" style="padding: 12px 24px;">&gt;&gt; СКАЧАТЬ АРХИВ С КОДОМ (.ZIP)</a>` : `<span class="term-warn">Вставьте ссылку на архив в админ-панели ниже и нажмите SAVE.</span>`}
                         </div>
-                    `;
+                    </div>`;
                 } else {
-                    html += `
-                        <div class="code-item">
-                            <div class="code-header">
-                                <span style="color:var(--text-bright)">&gt;&gt; [LOCKED] ${prod.title}</span>
-                                <span class="term-warn">${formatPriceHtml(prod)}</span>
-                            </div>
-                            <div class="locked-banner">
-                                <p style="margin-bottom:12px;">Доступ закрыт. Нажмите кнопку ниже, чтобы получить реквизиты в Telegram и активировать кабинет для <b>${currentUser.email}</b>.</p>
+                    html += `<div class="code-item">
+                        <div class="code-header"><span style="color:var(--text-bright)">&gt;&gt; [LOCKED] ${prod.title}</span><span class="term-warn">${formatPriceHtml(prod)} (${costDsc} DSC)</span></div>
+                        <div class="locked-banner">
+                            <p style="margin-bottom:12px;">Доступ закрыт. Оплатите мгновенно с баланса DSC или получите реквизиты в Telegram для <b>${currentUser.email}</b>.</p>
+                            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                                <button class="btn btn-amber" onclick="buyWithDscBalance('${prod.id}')">◈ КУПИТЬ ЗА ${costDsc} DSC</button>
                                 <button class="btn" onclick="buyProduct('${prod.id}')">КУПИТЬ В TELEGRAM</button>
                             </div>
                         </div>
-                    `;
+                    </div>`;
                 }
             }
             container.innerHTML = html;
@@ -1030,56 +809,50 @@
         function loadAdminUsers() {
             db.collection('users').onSnapshot((snapshot) => {
                 const list = document.getElementById('adminUsersList');
-                if (snapshot.empty) {
-                    list.innerHTML = "Пользователей пока нет.";
-                    return;
-                }
+                if (snapshot.empty) { list.innerHTML = "Пользователей пока нет."; return; }
                 let html = '';
                 snapshot.forEach(userDoc => {
                     const u = userDoc.data();
-                    html += `
-                        <div class="admin-user-row">
-                            <div>
-                                <strong style="color:var(--text-bright)">${u.email}</strong><br>
-                                <span style="font-size:0.8rem;">
-                                    CODE #01 ($5): ${u.code_30 ? '<span class="term-ok">ОТКРЫТ</span>' : 'закрыт'} | 
-                                    CODE #02 ($10): ${u.code_50 ? '<span class="term-ok">ОТКРЫТ</span>' : 'закрыт'}
-                                </span>
-                            </div>
-                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                                <button class="btn btn-outline" onclick="toggleUserAccess('${userDoc.id}', 'code_30', ${!u.code_30})">
-                                    ${u.code_30 ? 'Закрыть #01' : 'Выдать #01 ($5)'}
-                                </button>
-                                <button class="btn btn-outline" onclick="toggleUserAccess('${userDoc.id}', 'code_50', ${!u.code_50})">
-                                    ${u.code_50 ? 'Закрыть #02' : 'Выдать #02 ($10)'}
-                                </button>
-                            </div>
+                    const bal = Number(u.dscBalance || 0);
+                    html += `<div class="admin-user-row">
+                        <div>
+                            <strong style="color:var(--text-bright)">${u.email}</strong> <span class="term-warn">[◈ ${bal.toFixed(2)} DSC]</span><br>
+                            <span style="font-size:0.8rem;">CODE #01: ${u.code_30 ? '<span class="term-ok">ОТКРЫТ</span>' : 'закрыт'} | CODE #02: ${u.code_50 ? '<span class="term-ok">ОТКРЫТ</span>' : 'закрыт'}</span>
                         </div>
-                    `;
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                            <div style="display:flex;gap:4px;">
+                                <input type="number" step="0.5" id="dscAdd_${userDoc.id}" class="form-input" style="width:85px;padding:6px;font-size:0.8rem;" placeholder="+/- DSC">
+                                <button class="btn btn-amber" onclick="adjustUserDsc('${userDoc.id}', ${bal})">◈</button>
+                            </div>
+                            <button class="btn btn-outline" onclick="toggleUserAccess('${userDoc.id}', 'code_30', ${!u.code_30})">${u.code_30 ? 'Закрыть #01' : 'Выдать #01'}</button>
+                            <button class="btn btn-outline" onclick="toggleUserAccess('${userDoc.id}', 'code_50', ${!u.code_50})">${u.code_50 ? 'Закрыть #02' : 'Выдать #02'}</button>
+                        </div>
+                    </div>`;
                 });
                 list.innerHTML = html;
             });
         }
 
-        async function toggleUserAccess(uid, field, newValue) {
-            await db.collection('users').doc(uid).update({ [field]: newValue });
+        async function adjustUserDsc(uid, currentBal) {
+            const input = document.getElementById(`dscAdd_${uid}`);
+            const delta = Number(input.value);
+            if (!delta || isNaN(delta)) { alert("Введите сумму DSC (или с минусом для списания)"); return; }
+            const nextBal = Math.max(0, Number((currentBal + delta).toFixed(2)));
+            await db.collection('users').doc(uid).update({ dscBalance: nextBal });
+            input.value = '';
         }
 
-        function toggleChat() {
-            document.getElementById('chatWindow').classList.toggle('open');
-        }
-
+        async function toggleUserAccess(uid, field, newValue) { await db.collection('users').doc(uid).update({ [field]: newValue }); }
+        function toggleChat() { document.getElementById('chatWindow').classList.toggle('open'); }
         function sendChatMessage(e) {
             e.preventDefault();
             const contact = document.getElementById('chatContact').value.trim();
             const text = document.getElementById('chatText').value.trim();
             const box = document.getElementById('chatMessages');
-
             box.innerHTML += `<div class="msg msg-user">[${contact}]: ${text}</div>`;
             document.getElementById('chatText').value = '';
-
             const directChatLink = `${TG_HOST}${TELEGRAM_USERNAME}?text=${encodeURIComponent(`Вопрос с сайта (${contact}): ${text}`)}`;
-            box.innerHTML += `<div class="msg msg-sys">&gt;&gt; Нажмите <a href="${directChatLink}" target="_blank" style="color:var(--green-ok);font-weight:bold;">[ОТКРЫТЬ TELEGRAM]</a>, чтобы отправить это сообщение админу напрямую.</div>`;
+            box.innerHTML += `<div class="msg msg-sys">&gt;&gt; Нажмите <a href="${directChatLink}" target="_blank" style="color:var(--green-ok);font-weight:bold;">[ОТКРЫТЬ TELEGRAM]</a>, чтобы отправить сообщение админу.</div>`;
             box.scrollTop = box.scrollHeight;
         }
     </script>
